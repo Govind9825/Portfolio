@@ -16,8 +16,8 @@ export const profile = {
 };
 
 export const orgs: Record<OrgId, Org> = {
-  calyb: { id: "calyb", name: "Calyb AI", logo: { src: "/logos/calyb.png", width: 122, height: 122 }, href: "https://www.calyb.ai" },
-  wininfosoft: { id: "wininfosoft", name: "WinInfosoft", logo: { src: "/logos/wininfosoft.png", width: 480, height: 160 }, href: "https://www.wininfosoft.com" },
+  calyb: { id: "calyb", name: "Calyb AI", city: "Bengaluru", logo: { src: "/logos/calyb.png", width: 122, height: 122 }, href: "https://www.calyb.ai" },
+  wininfosoft: { id: "wininfosoft", name: "WinInfosoft", city: "Noida", logo: { src: "/logos/wininfosoft.png", width: 480, height: 160 }, href: "https://www.wininfosoft.com" },
   independent: { id: "independent", name: "Independent" },
 };
 

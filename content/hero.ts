@@ -2,7 +2,7 @@ export const hero = {
   first: "Govind",
   last: "Bhatter",
   portraitAlt:
-    "A 3D character of an AI engineer built from tiny text characters: swept dark hair, round glasses with code scrolling in the lenses, white earbuds and a hoodie.",
+    "An engineer seen from behind in a dark room, wearing headphones, working with both hands on floating blue screens. They show an agent graph, code, and latency falling to 1.2 seconds.",
   statement: "I find the slow part and take it out. Then I make every answer trace back to its source.",
   rebuild: "Build it again",
   primary: { label: "See the work", href: "#work" },

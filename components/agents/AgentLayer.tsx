@@ -94,8 +94,9 @@ export function AgentLayer() {
     const hover = (n: number, now: number): Spot => {
       const s = spots[n];
       const speed = 0.00025 + noise(n) * 0.0004;
-      let x = s.x + Math.sin(now * speed + n * 2.4) * 20;
-      let y = s.y + Math.cos(now * speed * 0.8 + n * 1.7) * 16 + lag * (0.4 + noise(n + 40) * 0.8);
+      const roam = n < staff() ? 4.5 : 2;
+      let x = s.x + Math.sin(now * speed + n * 2.4) * 20 * roam;
+      let y = s.y + Math.cos(now * speed * 0.8 + n * 1.7) * 16 * roam * 0.8 + lag * (0.4 + noise(n + 40) * 0.8);
       const dx = x - pointer.x, dy = y - pointer.y, d = Math.hypot(dx, dy) || 1;
       if (d < 150) { x += (dx / d) * (150 - d); y += (dy / d) * (150 - d); }
       return { x: clamp(x, 4, vw - 24), y: clamp(y, 72, vh - 40), tilt: s.tilt + Math.sin(now * speed * 1.3 + n) * 9 };

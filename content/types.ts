@@ -1,7 +1,7 @@
 export type Tone = "dark" | "light";
 export type Link = { label: string; href: string };
 export type OrgId = "calyb" | "wininfosoft" | "independent";
-export type Org = { id: OrgId; name: string; logo?: { src: string; width: number; height: number }; href?: string };
+export type Org = { id: OrgId; name: string; /** From the company's own website. */ city?: string; logo?: { src: string; width: number; height: number }; href?: string };
 export type Metric = { value: string; label: string };
 
 export type Project = {
@@ -16,7 +16,7 @@ export type Project = {
   stack: string[];
   links: Link[];
   /** Picks the card artwork. */
-  visual: "ontology" | "latency" | "fanout" | "graph" | "curve";
+  visual: "ontology" | "latency" | "fanout" | "graph" | "curve" | "rooms";
   caseStudy: {
     problem: string;
     /** Real sequence, in order. */

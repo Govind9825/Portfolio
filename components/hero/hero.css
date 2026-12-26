@@ -39,7 +39,7 @@
   .hero-name {
     top: auto; bottom: calc(var(--bust-h) * 0.55); left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px);
     display: flex; justify-content: space-between;
-    font-size: min(calc((92vw - var(--bust-h) * 0.47) / 6.5), 15rem);
+    font-size: min(calc((92vw - var(--bust-h) * 0.54) / 6.5), 15rem);
   }
   .hero-copy {
     left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px); bottom: 44px;

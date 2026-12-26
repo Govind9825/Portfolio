@@ -2,7 +2,7 @@
 
 One-page site for an AI and systems engineer. One bold idea: **cursors build everything**. Claude, Gemini, Codex and Govind (named cursors with real icons) plus 13 more, one per letter of GovindBhatter, assemble the hero, then travel the page building each section. 17 cursors, 17 colours (`crewColors`).
 
-The hero is a 3D character (round glasses with code in the lenses, earbuds, hoodie) made of text characters, not a photo.
+The hero is an engineer seen from behind, built from text characters, working on blue holographic screens (`components/hero/screens.ts`, content in `content/screens.ts`). The four named cursors work those screens in a loop. Scrolling flies the camera over his shoulder into the main screen. Keep proportions realistic: a big-headed, front-facing version was rejected as a cartoon.
 
 The earlier "build floor" site is in git history at `a84d3b6`; its plan is `docs/PLAN.md` (historical).
 
@@ -10,10 +10,11 @@ The earlier "build floor" site is in git history at `a84d3b6`; its plan is `docs
 Next.js 16 App Router, TypeScript strict, Tailwind 4 (CSS-first in `app/globals.css`), framer-motion, Lenis, Remotion + @remotion/player, three (plain, no R3F), lucide-react, Vitest. Deploy: Vercel.
 
 ## Folders
-- `content/` all copy and data, typed in `content/types.ts`. Components never hard-code copy. Every number comes from the resume; do not invent any.
-- `components/{agents,hero,systems,work,experience,skills,footer,nav,providers,ui}` one folder per section.
-- `remotion/` the three films. Animate only from `useCurrentFrame`.
-- `lib/avatar.ts` decodes `public/portrait/avatar.bin`; `scripts/bake-avatar.py` sculpts it as a signed distance field.
+- `content/` all copy and data, typed in `content/types.ts`. Components never hard-code copy. Every number comes from the resume (Cinefy: its public repo); do not invent any. Tell each project once, in Work.
+- `components/{agents,hero,systems,work,experience,algorithms,skills,footer,nav,providers,ui}` one folder per section.
+- `remotion/` the crew film. Animate only from `useCurrentFrame`.
+- `lib/figure.ts` decodes `public/portrait/engineer.bin`; `scripts/bake-engineer.py` sculpts it as signed distance fields.
+- `lib/pathfinding.ts` is the real BFS / A* behind the Algorithms demo.
 - `components/agents/AgentLayer.tsx` is the page-wide cursor layer. Mark a target with `data-build="heading|card|row"`; never animate that same element elsewhere.
 
 ## Design system

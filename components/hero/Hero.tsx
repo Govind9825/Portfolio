@@ -9,19 +9,21 @@ import { hero } from "@/content/hero";
 import { profile } from "@/content/profile";
 import { AgentCursors } from "./AgentCursors";
 import { Portrait } from "./Portrait";
+import type { Swarm } from "./swarm";
 import "./hero.css";
 
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const swarm = useRef<Swarm | null>(null);
   const [run, setRun] = useState(0);
   const [built, setBuilt] = useState(false);
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  const nameX = useTransform(scrollYProgress, [0, 0.42], ["0vw", "-9vw"]);
-  const nameXr = useTransform(scrollYProgress, [0, 0.42], ["0vw", "9vw"]);
-  const nameOpacity = useTransform(scrollYProgress, [0.14, 0.4], [1, 0]);
+  const nameX = useTransform(scrollYProgress, [0, 0.36], ["0vw", "-22vw"]);
+  const nameXr = useTransform(scrollYProgress, [0, 0.36], ["0vw", "22vw"]);
+  const nameOpacity = useTransform(scrollYProgress, [0.1, 0.3], [1, 0]);
   const copyOpacity = useTransform(scrollYProgress, [0.02, 0.18], [1, 0]);
-  const cursorOpacity = useTransform(scrollYProgress, [0.3, 0.46], [1, 0]);
+  const cursorOpacity = useTransform(scrollYProgress, [0.14, 0.3], [1, 0]);
   const copyEvents = useTransform(scrollYProgress, (v) => (v > 0.14 ? "none" : "auto"));
 
   return (
@@ -36,7 +38,7 @@ export function Hero() {
           </motion.span>
         </h1>
 
-        <Portrait progress={scrollYProgress} run={run} onBuilt={() => setBuilt(true)} />
+        <Portrait progress={scrollYProgress} run={run} onBuilt={() => setBuilt(true)} swarm={swarm} />
 
         <motion.div aria-hidden="true" className="hero-scrim" style={{ opacity: copyOpacity }} />
         <motion.div className="hero-copy" style={{ opacity: copyOpacity, pointerEvents: copyEvents }}>
@@ -60,7 +62,7 @@ export function Hero() {
         </motion.div>
 
         <motion.div className="absolute inset-0 z-30 pointer-events-none" style={{ opacity: cursorOpacity }}>
-          <AgentCursors stage={stage} run={run} />
+          <AgentCursors stage={stage} run={run} swarm={swarm} />
         </motion.div>
         <Statement progress={scrollYProgress} />
       </div>

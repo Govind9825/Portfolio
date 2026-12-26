@@ -1,6 +1,6 @@
 import type { Project } from "./types";
 
-// Numbers come from the resume. Do not add any that are not there.
+// Numbers come from the resume, or from the public repo for Cinefy. Do not add any others.
 export const projects: Project[] = [
   {
     id: "competitive-intelligence",
@@ -127,6 +127,37 @@ export const projects: Project[] = [
         { value: "50+", label: "papers" },
         { value: "22", label: "ontology types" },
         { value: "O(V+E)", label: "traversal" },
+      ],
+    },
+  },
+  {
+    id: "cinefy",
+    title: "Cinefy",
+    org: "independent",
+    period: "2025",
+    headline: "Watch together, in sync.",
+    summary: "A streaming site with watch parties. When one person pauses, seeks or changes episode, the whole room follows.",
+    metric: { value: "5", label: "playback events kept in sync" },
+    stack: ["Next.js", "Socket.IO", "Node.js", "MongoDB", "Azure Blob Storage", "NextAuth", "Razorpay"],
+    links: [{ label: "View on GitHub", href: "https://github.com/Govind9825/CINEFY" }],
+    visual: "rooms",
+    caseStudy: {
+      problem: "Watching with friends far away usually means counting down on a call and drifting apart by the second scene.",
+      architecture: [
+        { name: "Join", detail: "A shared room ID puts everyone on the same Socket.IO channel, and late arrivals get the current video." },
+        { name: "Sync", detail: "Play, pause, seek, episode and season changes are broadcast to the rest of the room." },
+        { name: "Stream", detail: "Uploads go to Azure Blob Storage in 5 MB blocks, and episodes play from there." },
+        { name: "Pay", detail: "Premium starts only after the server recomputes and matches the Razorpay HMAC signature." },
+      ],
+      tradeoffs: [
+        { choice: "One custom Node server", why: "Next.js and the sockets share a process, so there is one thing to run.", cost: "It cannot run on serverless hosting." },
+        { choice: "Rooms held in memory", why: "Joining is a single map lookup, with no database call.", cost: "A restart ends every open room." },
+        { choice: "Send events, not video", why: "Each viewer streams directly, so a room costs almost no bandwidth.", cost: "Sync depends on everyone buffering well." },
+      ],
+      impact: [
+        { value: "5", label: "playback events in sync" },
+        { value: "5 MB", label: "upload blocks" },
+        { value: "HMAC", label: "verified payments" },
       ],
     },
   },

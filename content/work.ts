@@ -1,6 +1,6 @@
 /** Copy for the work section and its illustrations. Facts and numbers live in projects.ts. */
 export const work = {
-  heading: "Five systems, built and measured.",
+  heading: "Six systems, and how they work.",
   intro: "Open any of them for the architecture, the trade-offs and what changed.",
   open: "Read the case study",
   close: "Close case study",
@@ -34,5 +34,6 @@ export const workArt = {
   latency: { before: "Before", beforeValue: "8 to 14 s", after: "After", afterValue: "1.2 s", start: "0 s", end: "14 s", note: "Drawn to scale", playing: "Drawn to scale, in real time" },
   fanout: { plan: "Plan", edit: "Edit", validate: "Validate", retry: "Only failures go back" },
   graph: { question: "Question", claim: "Claim", method: "Method", result: "Result", dataset: "Dataset", paper: "Paper" },
+  rooms: { host: "Host", guest: "Guest", event: "seek 24:10" },
   curve: { quotes: "Published quotes", fit: "Fitted price", estimate: "Estimate" },
 };

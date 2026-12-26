@@ -1,14 +1,13 @@
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, CustomBlending, DirectionalLight,
-  Group, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshPhongMaterial, OneFactor,
-  OneMinusSrcAlphaFactor, PerspectiveCamera, Points, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, TorusGeometry,
-  TubeGeometry, Vector2, Vector3, WebGLRenderer,
+  BufferAttribute, BufferGeometry, CanvasTexture, Color, CustomBlending, Group, LinearFilter, LinearMipmapLinearFilter,
+  OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { agents } from "@/content/agents";
 import { CURSOR_PATH } from "@/components/ui/AgentCursor";
-import { decodeAvatar } from "@/lib/avatar";
+import { decodeFigure } from "@/lib/figure";
+import { buildScreens, layout, type ScreenId } from "./screens";
 
-/** Seconds from first arrow to finished character. */
+/** Seconds from first arrow to finished scene. */
 export const BUILD_SECONDS = 3.6;
 const RAMP = ".:-=+*xo#%8@";
 const CODE = "{}<>/=01;";
@@ -19,8 +18,8 @@ const FOV = 26;
 
 const vertex = /* glsl */ `
 attribute vec4 aSeed;
-attribute float aLook; // 0 skin, 1 hair, 2 hoodie, 3 white detail, 4 accent
-uniform float uBuild, uScatter, uCell, uPx, uDist, uHalfW, uHalfH, uHover;
+attribute float aLook; // 0 skin, 1 hair, 2 jacket, 3 headphones
+uniform float uBuild, uScatter, uScreens, uCell, uPx, uDist, uHalfW, uHalfH, uHover;
 uniform vec2 uPointer;
 uniform vec3 uAgents[4];
 varying float vGlyph, vAlpha, vSolid, vTone;
@@ -39,7 +38,7 @@ vec3 inbound(float e, int k, vec3 home) {
 
 void main() {
   int k = int(floor(aSeed.y * 3.999));
-  float delay = aSeed.x * 0.34 + (position.y * 0.5 + 0.5) * 0.22; // from the hoodie up
+  float delay = aSeed.x * 0.34 + (position.y * 0.5 + 0.5) * 0.22; // from the waist up
   float t = clamp((uBuild - delay) / 0.36, 0.0, 1.0);
   float e = ease(t);
   vec3 p = inbound(e, k, position);
@@ -70,41 +69,41 @@ void main() {
   }
   gl_Position = projectionMatrix * mv;
 
-  // Light the figure: warm key from upper left, rose and clay rims.
-  float key = max(dot(n, normalize(vec3(-0.45, 0.62, 0.66))), 0.0);
-  float fill = max(dot(n, normalize(vec3(0.7, 0.1, 0.5))), 0.0);
-  float rim = pow(1.0 - max(n.z, 0.0), 2.6);
-  float gloss = pow(max(dot(n, normalize(vec3(-0.22, 0.42, 0.88))), 0.0), 26.0);
-  float albedo = aLook < 0.5 ? 0.92 : aLook < 1.5 ? 0.27 : aLook < 2.5 ? 0.78 : 1.1;
-  float tone = albedo * (0.10 + 0.86 * key + 0.20 * fill);
-  if (aLook > 0.5 && aLook < 1.5) tone += gloss * 0.42 + pow(key, 6.0) * 0.12;
-  vec3 ink = aLook < 0.5 ? vec3(1.0, 0.80, 0.62) : aLook < 1.5 ? vec3(0.66, 0.74, 1.0) : aLook < 2.5 ? mix(vec3(1.0, 0.30, 0.48), vec3(1.0, 0.58, 0.16), clamp(position.x * 0.7 + 0.5, 0.0, 1.0)) : vec3(1.0);
-  vec3 rimInk = n.x > 0.0 ? vec3(0.0, 0.88, 0.72) : uAgents[1];
-  float rimAmt = rim * (aLook < 0.5 ? 0.45 : 0.75) * smoothstep(-0.2, 0.5, abs(n.x));
-  tone = clamp(tone + rimAmt, 0.0, 1.0);
-  ink = mix(ink, rimInk, clamp(rimAmt * 1.5, 0.0, 0.85));
-  if (aLook > 3.5) { ink = vec3(1.0); tone = max(tone, 0.85); }
+  // A dark room. The screens in front of him rim his outline in ice blue; a faint warm lamp shapes his back.
+  vec3 at = (modelMatrix * vec4(position, 1.0)).xyz;
+  float graze = 1.0 - max(n.z, 0.0);
+  float rim = pow(graze, 1.9);
+  float above = 0.45 + 0.55 * smoothstep(-0.55, 0.25, at.y);
+  float key = max(dot(n, normalize(vec3(-0.55, 0.62, 0.56))), 0.0);
+  float side = max(dot(n, normalize(vec3(0.85, 0.12, 0.35))), 0.0);
+  float albedo = aLook < 0.5 ? 0.62 : aLook < 1.5 ? 0.20 : aLook < 2.5 ? 0.27 : 0.52;
+  float lit = albedo * (0.10 + 0.72 * key + 0.34 * side);
+  float gloss = aLook > 2.5 ? pow(max(dot(n, normalize(vec3(-0.3, 0.45, 0.85))), 0.0), 30.0) * 0.8 : aLook > 0.5 && aLook < 1.5 ? pow(key, 7.0) * 0.16 : 0.0;
+  float glow = rim * above * (aLook > 0.5 && aLook < 1.5 ? 0.7 : 1.0) * uScreens;
+  float tone = clamp(lit + gloss + glow, 0.0, 1.0);
+  vec3 body = aLook < 0.5 ? vec3(1.0, 0.80, 0.66) : aLook < 1.5 ? vec3(0.80, 0.86, 1.0) : aLook < 2.5 ? vec3(0.62, 0.78, 1.0) : vec3(0.95, 0.97, 1.0);
+  vec3 ink = mix(body, vec3(0.50, 0.84, 1.0), clamp(glow * 1.7 / max(tone, 0.05), 0.0, 1.0));
 
   float isArrow = step(0.5, arrow);
   float big = step(0.78, aSeed.z);
-  float cell = uCell * (aLook > 1.5 && aLook < 2.5 ? 1.42 : aLook > 2.5 && aLook < 3.5 ? 0.8 : 1.0);
-  float size = mix(cell, uCell * (big > 0.5 ? 3.0 : 1.35), isArrow);
-  gl_PointSize = max(size * uPx * uDist / -mv.z, 1.0);
+  float cell = uCell * (aLook > 2.5 ? 0.62 : aLook > 1.5 ? 1.0 : 0.78);
+  float size = mix(cell, uCell * (big > 0.5 ? 4.0 : 1.8), isArrow);
+  gl_PointSize = clamp(size * uPx * uDist / -mv.z, 1.0, uPx * 0.085); // near the camera they stay cursors, not billboards
 
   vec2 dn = normalize(dir + vec2(1e-5, 0.0));
   vRot = mix(vec2(0.0, 1.0), dn, isArrow);
   float code = ${RAMP.length}.0 + floor(aSeed.w * ${CODE.length - 0.01});
   float g = min(floor(pow(tone, 0.8) * ${RAMP.length}.0), ${RAMP.length - 1}.0);
-  if (aLook > 1.5 && aLook < 2.5 && tone > 0.12) g = code;
+  if (aLook > 1.5 && aLook < 2.5 && tone > 0.10) g = code;
   vGlyph = mix(g, ${GLYPHS.length}.0, isArrow);
   vTone = tone;
   float facing = smoothstep(0.0, 0.14, n.z);
   vSolid = (1.0 - isArrow) * step(0.02, facing);
-  float base = smoothstep(-1.0, -0.66, position.y);
+  float base = smoothstep(-1.0, -0.62, position.y);
   float gone = 1.0 - smoothstep(0.72, 1.0, s);
   vAlpha = mix(facing * base, (big > 0.5 ? 0.96 : 0.55), isArrow) * gone * smoothstep(0.0, 0.04, t);
   vec3 tint = mix(uAgents[k], vec3(0.96), smoothstep(0.55, 0.95, e));
-  vec3 flying = s > 0.01 ? mix(vec3(0.96), uAgents[k], step(0.45, aSeed.w)) : (push > 0.15 ? uAgents[k] : tint);
+  vec3 flying = s > 0.01 ? mix(vec3(0.96), uAgents[k], step(0.3, aSeed.w)) : (push > 0.15 ? uAgents[k] : tint);
   vColor = mix(ink, flying, isArrow);
 }`;
 
@@ -126,7 +125,7 @@ void main() {
   if (vSolid > 0.5) {
     // Every glyph sits on a dark disc, so the figure is solid and hides what is behind it.
     if (dot(c, c) > 0.25) discard;
-    float lit = ink * (0.25 + 0.95 * vTone) + 0.44 * vTone;
+    float lit = ink * (0.16 + 1.05 * vTone) + 0.42 * vTone;
     gl_FragDepth = gl_FragCoord.z + (ink > 0.35 ? 0.0 : 0.00035);
     gl_FragColor = vec4(vColor * min(lit, 1.0) * vAlpha, vAlpha);
   } else {
@@ -162,83 +161,32 @@ function atlas() {
   return t;
 }
 
-/** Lines of code, reflected in the lenses. */
-function codeTexture() {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 512;
-  const x = c.getContext("2d")!;
-  x.fillStyle = "#07080a";
-  x.fillRect(0, 0, 256, 512);
-  let r = 11;
-  const rand = () => ((r = (r * 48271) % 2147483647) / 2147483647);
-  let indent = 0;
-  for (let y = 10; y < 512; y += 23) {
-    indent = Math.max(0, Math.min(3, indent + Math.round(rand() * 2.4 - 1.2)));
-    let at = 44 + indent * 20;
-    for (let n = 0; n < 1 + rand() * 3; n++) {
-      const w = 18 + rand() * 54;
-      x.fillStyle = agents[Math.floor(rand() * 4)].color;
-      x.globalAlpha = 0.95;
-      x.beginPath();
-      x.roundRect(at, y, Math.min(w, 226 - at), 9, 4.5);
-      x.fill();
-      at += w + 11;
-      if (at > 205) break;
-    }
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.wrapT = RepeatWrapping;
-  t.repeat.set(1, 0.5);
-  return t;
-}
-
-/** Round metal frames as real geometry. */
-function buildGlasses() {
-  const g = new Group();
-  const metal = new MeshPhongMaterial({ color: 0xf2eee6, specular: 0xffffff, shininess: 90, transparent: true });
-  const screen = codeTexture();
-  const lens = new MeshBasicMaterial({ map: screen, transparent: true, opacity: 0.94, depthWrite: true });
-  const y = 0.3, z = 0.4;
-  for (const s of [-1, 1]) {
-    const eye = new Group();
-    eye.position.set(s * 0.143, y, z);
-    eye.rotation.y = s * 0.16;
-    eye.add(new Mesh(new TorusGeometry(0.116, 0.0098, 16, 72), metal), new Mesh(new CircleGeometry(0.115, 48), lens));
-    const hinge = new Vector3(s * 0.258, y + 0.03, z - 0.02);
-    const temple = new CatmullRomCurve3([hinge, new Vector3(s * 0.335, y + 0.03, z - 0.13), new Vector3(s * 0.372, y + 0.015, 0.1), new Vector3(s * 0.372, y - 0.01, -0.06), new Vector3(s * 0.35, y - 0.09, -0.12)]);
-    g.add(eye, new Mesh(new TubeGeometry(temple, 40, 0.0085, 8), metal));
-  }
-  const bridge = new CatmullRomCurve3([new Vector3(-0.034, y + 0.03, z + 0.018), new Vector3(0, y + 0.052, z + 0.034), new Vector3(0.034, y + 0.03, z + 0.018)]);
-  g.add(new Mesh(new TubeGeometry(bridge, 20, 0.0085, 8), metal));
-  return { group: g, metal, lens, screen };
-}
-
 export type Swarm = {
-  setScroll(turn: number, scatter: number): void;
+  /** dive: 0 at rest, 1 inside the main screen. scatter: 0 whole, 1 gone. */
+  setScroll(dive: number, scatter: number): void;
+  /** Where a point on a screen is, in pixels from the stage's top left. Null while it is out of view. */
+  locate(id: ScreenId, u: number, v: number): { x: number; y: number } | null;
   rebuild(): void;
   setActive(on: boolean): void;
   dispose(): void;
 };
 
-/** Draws the character. `frame` is the element whose box it should fill, so CSS owns the layout. */
+/** Draws the engineer and his screens. `frame` is the element whose box he should fill, so CSS owns the layout. */
 export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement, onBuilt: () => void, still = false): Promise<Swarm> {
   const [buffer] = await Promise.all([
-    fetch("/portrait/avatar.bin").then((r) => {
-      if (!r.ok) throw new Error(`avatar.bin: ${r.status}`);
+    fetch("/portrait/engineer.bin").then((r) => {
+      if (!r.ok) throw new Error(`engineer.bin: ${r.status}`);
       return r.arrayBuffer();
     }),
     document.fonts.ready,
   ]);
-  const data = decodeAvatar(buffer);
+  const data = decodeFigure(buffer);
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
   const scene = new Scene();
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
+  const camera = new PerspectiveCamera(FOV, 1, 0.05, 60);
   const group = new Group();
-  const sun = new DirectionalLight(0xffffff, 2.6);
-  sun.position.set(-2, 3, 4);
-  scene.add(group, new HemisphereLight(0xffffff, 0x3a2a2a, 1.5), sun);
+  scene.add(group);
 
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(data.position, 3));
@@ -247,8 +195,8 @@ export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement,
   geometry.setAttribute("aSeed", new BufferAttribute(data.seed, 4));
   const texture = atlas();
   const uniforms = {
-    uBuild: { value: still ? 1 : 0 }, uScatter: { value: 0 }, uHover: { value: 0 }, uCell: { value: 0.0205 }, uPx: { value: 1 },
-    uDist: { value: 1 }, uHalfW: { value: 1 }, uHalfH: { value: 1 }, uPointer: { value: new Vector2(9, 9) },
+    uBuild: { value: 0 }, uScatter: { value: 0 }, uScreens: { value: 0 }, uHover: { value: 0 }, uCell: { value: 0.0142 },
+    uPx: { value: 1 }, uDist: { value: 1 }, uHalfW: { value: 1 }, uHalfH: { value: 1 }, uPointer: { value: new Vector2(9, 9) },
     uAgents: { value: agents.map((a) => new Color().setStyle(a.color, "srgb-linear")) }, uAtlas: { value: texture },
   };
   const material = new ShaderMaterial({
@@ -257,11 +205,11 @@ export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement,
   });
   const points = new Points(geometry, material);
   points.frustumCulled = false;
-  const glasses = buildGlasses();
-  glasses.group.renderOrder = 2;
-  group.add(points, glasses.group);
+  points.renderOrder = 1;
+  const wall = buildScreens();
+  group.add(wall.group, points);
 
-  let width = 1, height = 1, unit = 1, dirty = true;
+  let width = 1, height = 1, unit = 1, dist = 1, dpr = 1, dirty = true;
   const centre = new Vector2();
   const resize = () => {
     width = canvas.clientWidth;
@@ -269,58 +217,54 @@ export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement,
     if (!width || !height) return;
     const box = frame.getBoundingClientRect(), stage = canvas.getBoundingClientRect();
     unit = box.height / 2;
-    const dpr = Math.min(Math.max(devicePixelRatio, 1.5), 2);
+    dpr = Math.min(Math.max(devicePixelRatio, 1.5), 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
     const visible = height / unit;
-    const dist = visible / 2 / Math.tan((FOV * Math.PI) / 360);
+    dist = visible / 2 / Math.tan((FOV * Math.PI) / 360);
     camera.aspect = width / height;
-    camera.position.z = dist;
     camera.updateProjectionMatrix();
     centre.set((box.left - stage.left + box.width / 2 - width / 2) / unit, -(box.top - stage.top + box.height / 2 - height / 2) / unit);
     uniforms.uPx.value = unit * dpr;
     uniforms.uDist.value = dist;
     uniforms.uHalfW.value = width / unit / 2;
     uniforms.uHalfH.value = visible / 2;
+    wall.fit(uniforms.uHalfW.value);
     dirty = true;
   };
 
-  let active = true, built = false, raf = 0, last = 0, elapsed = still ? 99 : 0, typing = 0;
-  let turn = 0, scatter = 0, hoverTo = 0;
-  const aim = new Vector2(), eased = new Vector2();
+  let active = true, built = false, raf = 0, last = 0, elapsed = still ? 99 : 0, time = 0;
+  let dive = 0, scatter = 0, hoverTo = 0;
+  const aim = new Vector2(), eased = new Vector2(), spot = new Vector3();
   const smooth = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
   const step = (now: number) => {
-    raf = active ? requestAnimationFrame(step) : 0;
+    raf = active && !still ? requestAnimationFrame(step) : 0;
     const dt = Math.min((now - last) / 1000, 0.2);
     last = now;
+    time += dt;
     if (!built) {
       elapsed += dt;
       uniforms.uBuild.value = Math.min(elapsed / BUILD_SECONDS, 1);
-      dirty = true;
-      if (elapsed >= BUILD_SECONDS) { built = true; typing = still ? 0 : 4.5; onBuilt(); }
+      if (elapsed >= BUILD_SECONDS) { built = true; onBuilt(); }
     }
-    const k = 1 - Math.exp(-dt * 6);
-    const dx = aim.x - eased.x, dy = aim.y - eased.y, dh = hoverTo - uniforms.uHover.value;
-    if (Math.abs(dx) + Math.abs(dy) + Math.abs(dh) > 0.0008) {
-      eased.x += dx * k; eased.y += dy * k; uniforms.uHover.value += dh * k;
-      typing = Math.max(typing, 0.5);
-      dirty = true;
-    }
-    if (typing > 0) { typing -= dt; glasses.screen.offset.y -= dt * 0.055; dirty = true; }
-    if (!dirty) return;
+    // Once the dive is over there is nothing left to draw.
+    if (dive >= 1 && scatter >= 1 && !dirty) return;
     dirty = false;
-    const b = uniforms.uBuild.value;
-    group.rotation.y = 0.2 + eased.x * 0.6 + turn * Math.PI * 2 + (1 - smooth(b)) * -0.7;
-    group.rotation.x = 0.03 + eased.y * 0.22;
-    group.position.set(centre.x, centre.y, turn * 0.3);
+    const k = 1 - Math.exp(-dt * 5);
+    eased.x += (aim.x - eased.x) * k; eased.y += (aim.y - eased.y) * k;
+    uniforms.uHover.value += (hoverTo - uniforms.uHover.value) * k;
+    const b = uniforms.uBuild.value, d = smooth(dive), fade = 1 - smooth((dive - 0.72) / 0.28);
+    group.position.set(centre.x, centre.y, 0);
+    group.rotation.y = eased.x * 0.15 * (1 - d) + (1 - smooth(b)) * -0.35 + Math.sin(time * 0.35) * 0.012;
+    group.rotation.x = eased.y * 0.05 * (1 - d);
     uniforms.uScatter.value = scatter;
-    // The glasses are the finishing touch: last on, and they lift away before the figure breaks up.
-    const on = smooth((b - 0.74) / 0.26), off = smooth(scatter / 0.22), show = on * (1 - off);
-    glasses.group.visible = show > 0.01;
-    glasses.group.position.set(0, (1 - on) * 0.5 + off * 0.35, (1 - on) * 1.1 + off * 0.8);
-    glasses.group.rotation.x = (1 - on) * -0.7 - off * 0.5;
-    glasses.metal.opacity = show;
-    glasses.lens.opacity = show * 0.95;
+    uniforms.uScreens.value = smooth((b - 0.35) / 0.4) * (1 - scatter * 0.5);
+    wall.update(b, time, fade, 1 - smooth(dive / 0.5), 0.034 * unit * dpr * (1 + d));
+    // Over his right shoulder and into the main screen, until it fills the view.
+    const g = layout.graph, arrive = g.z + Math.max(g.w / 2 / Math.tan((FOV * Math.PI) / 360) / camera.aspect, 0.9) * 0.62;
+    const to = 1 - (1 - d) ** 1.25;
+    camera.position.set(centre.x * to + Math.sin(d * Math.PI) * 0.34, (centre.y + g.y) * to + Math.sin(d * Math.PI) * 0.16, dist + (arrive - dist) * d);
+    camera.lookAt(centre.x * to + Math.sin(d * Math.PI) * 0.1, (centre.y + g.y) * to, camera.position.z - 3);
     renderer.render(scene, camera);
   };
 
@@ -328,25 +272,29 @@ export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement,
     if (ev.pointerType === "touch" || still) return;
     const stage = canvas.getBoundingClientRect();
     const x = ev.clientX - stage.left - width / 2, y = -(ev.clientY - stage.top - height / 2);
-    aim.set(x / width, -y / height).multiplyScalar(1.6);
+    aim.set(x / width, -y / height).multiplyScalar(2);
     uniforms.uPointer.value.set(x / unit, y / unit);
     hoverTo = 1;
-    dirty = true;
   };
   const onLeave = () => { aim.set(0, 0); hoverTo = 0; };
   addEventListener("pointermove", onMove, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
-  const observer = new ResizeObserver(resize);
+  const once = () => { if (still && !raf) raf = requestAnimationFrame((n) => { last = n; step(n); }); };
+  const observer = new ResizeObserver(() => { resize(); once(); });
   observer.observe(canvas);
   observer.observe(frame);
   resize();
   raf = requestAnimationFrame((n) => { last = n; step(n); });
 
   return {
-    setScroll(a, b) { if (!still && (a !== turn || b !== scatter)) { turn = a; scatter = b; typing = Math.max(typing, 0.3); dirty = true; } },
+    setScroll(a, b) { if (!still && (a !== dive || b !== scatter)) { dive = a; scatter = b; dirty = true; } },
+    locate(id, u, v) {
+      spot.copy(wall.locate(id, u, v)).project(camera);
+      return spot.z > 1 || !width ? null : { x: (spot.x * 0.5 + 0.5) * width, y: (0.5 - spot.y * 0.5) * height };
+    },
     rebuild() { elapsed = 0; built = false; dirty = true; },
     setActive(on) {
-      if (on === active) return;
+      if (on === active || still) return;
       active = on;
       if (on) { last = performance.now(); dirty = true; raf = requestAnimationFrame(step); } else cancelAnimationFrame(raf);
     },
@@ -356,8 +304,8 @@ export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement,
       removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       observer.disconnect();
-      glasses.group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
-      for (const d of [geometry, material, texture, glasses.metal, glasses.lens, glasses.screen, renderer]) d.dispose();
+      wall.dispose();
+      for (const d of [geometry, material, texture, renderer]) d.dispose();
     },
   };
 }

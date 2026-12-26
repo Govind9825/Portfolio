@@ -5,13 +5,23 @@ import { animate, useReducedMotion } from "framer-motion";
 import { AgentCursor } from "@/components/ui/AgentCursor";
 import { agents, crewColors } from "@/content/agents";
 import { easeApple } from "@/lib/motion";
+import type { ScreenId } from "./screens";
+import type { Swarm } from "./swarm";
 
-/** Which element each agent places, when, and where it rests afterwards (share of the stage). */
+/** Each named agent's round on the screens: screen, position on it, and seconds to stay. Order matches `agents`. */
+const rounds: [ScreenId, number, number, number][][] = [
+  [["code", 0.62, 0.2, 0.9], ["code", 0.7, 0.36, 0.7], ["code", 0.78, 0.52, 1.1], ["code", 0.6, 0.68, 0.7], ["code", 0.82, 0.84, 1.2]],
+  [["latency", 0.3, 0.6, 0.8], ["latency", 0.56, 0.74, 0.9], ["latency", 0.86, 0.86, 1.3], ["latency", 0.34, 0.3, 1]],
+  [["graph", 0.3, 0.6, 0.8], ["graph", 0.54, 0.32, 0.9], ["graph", 0.56, 0.88, 0.8], ["graph", 0.75, 0.6, 1.1], ["graph", 0.14, 0.6, 0.6]],
+  [["graph", 0.9, 0.62, 1.2], ["leetcode", 0.6, 0.7, 1], ["latency", 0.6, 0.4, 1], ["graph", 0.62, 0.12, 0.8], ["code", 0.4, 0.5, 1.1], ["icpc", 0.7, 0.7, 1]],
+];
+
+/** Which element each agent places first, and when. */
 const plan = [
-  { target: "first", at: 1.5, from: [-0.1, 0.2], rest: [0.3, 0.2], restSmall: [0.1, 0.36] },
-  { target: "last", at: 1.75, from: [1.1, 0.1], rest: [0.62, 0.155], restSmall: [0.72, 0.34] },
-  { target: "actions", at: 0.9, from: [1.1, 0.9], rest: [0.755, 0.56], restSmall: [0.7, 0.515] },
-  { target: "headline", at: 0.5, from: [-0.1, 0.95], rest: [0.235, 0.66], restSmall: [0.06, 0.58] },
+  { target: "first", at: 1.5, from: [-0.1, 0.2] },
+  { target: "last", at: 1.75, from: [1.1, 0.1] },
+  { target: "actions", at: 0.9, from: [1.1, 0.9] },
+  { target: "headline", at: 0.5, from: [-0.1, 0.95] },
 ] as const;
 
 /** Where the 13 letter cursors settle afterwards: scattered, clear of the name and the copy. */
@@ -24,7 +34,7 @@ const scatterSmall = [
   [0.78, 0.63], [0.6, 0.29], [0.34, 0.3], [0.1, 0.6], [0.9, 0.38], [0.72, 0.68],
 ];
 
-export function AgentCursors({ stage, run }: { stage: React.RefObject<HTMLDivElement | null>; run: number }) {
+export function AgentCursors({ stage, run, swarm }: { stage: React.RefObject<HTMLDivElement | null>; run: number; swarm: React.RefObject<Swarm | null> }) {
   const layer = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
@@ -33,6 +43,9 @@ export function AgentCursors({ stage, run }: { stage: React.RefObject<HTMLDivEle
     if (!root || !host || reduced) return;
     const controls: { stop: () => void }[] = [];
     let dead = false;
+    /** Cursors that finished their first job and now move on their own. */
+    const working = new Map<number, { x: number; y: number; step: number; until: number; el: HTMLElement }>();
+    const drifting = new Map<number, { x: number; y: number; tilt: number; el: HTMLElement }>();
     const box = host.getBoundingClientRect();
     const small = box.width < 1024;
 
@@ -45,7 +58,6 @@ export function AgentCursors({ stage, run }: { stage: React.RefObject<HTMLDivEle
       const b = { x: r.left - box.left - 8, y: r.top - box.top - 6, w: r.width + 16, h: r.height + 12 };
       Object.assign(outline.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
       const play = (c: ReturnType<typeof animate>) => { controls.push(c); return c; };
-      const rest = small ? p.restSmall : p.rest;
 
       cursor.style.opacity = "1";
       await play(animate(cursor, { x: [p.from[0] * box.width, b.x - 4], y: [p.from[1] * box.height, b.y - 4] }, { duration: 0.8, delay: p.at, ease: easeApple }));
@@ -56,26 +68,43 @@ export function AgentCursors({ stage, run }: { stage: React.RefObject<HTMLDivEle
       await play(animate(cursor, { x: b.x + b.w, y: b.y + b.h }, { duration: 0.55, ease: easeApple }));
       if (dead) return;
       play(animate(outline, { opacity: 0 }, { duration: 0.35, delay: 0.45 }));
-      await play(animate(cursor, { x: rest[0] * box.width, y: rest[1] * box.height }, { duration: 1.15, delay: 0.4, ease: easeApple }));
+await new Promise((next) => setTimeout(next, 380));
+      if (!dead) working.set(i, { x: b.x + b.w, y: b.y + b.h, step: i, until: 0, el: cursor });
     });
-    // Keep the resting spots relative to the stage when the window changes size.
-    let width = box.width;
-    const onResize = () => {
-      const now = host.getBoundingClientRect();
-      if (now.width === width) return; // mobile toolbars only change the height
-      width = now.width;
-      dead = true;
-      controls.forEach((c) => c.stop());
-      plan.forEach((p, i) => {
-        const rest = now.width < 1024 ? p.restSmall : p.rest;
-        root.querySelector<HTMLElement>(`[data-outline="${i}"]`)!.style.opacity = "0";
-        animate(root.querySelector<HTMLElement>(`[data-cursor="${i}"]`)!, { x: rest[0] * now.width, y: rest[1] * now.height }, { duration: 0 });
+    // From here on they work: follow points on the 3D screens, click, move to the next one.
+    let frame = 0, last = performance.now(), size = { w: box.width, h: box.height };
+    const measure = () => { const now = host.getBoundingClientRect(); size = { w: now.width, h: now.height }; };
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      working.forEach((w, i) => {
+        const round = rounds[i], [screen, u, v, stay] = round[w.step % round.length];
+        const at = swarm.current?.locate(screen, u, v);
+        if (!at) return;
+        const gx = Math.min(Math.max(at.x, 6), size.w - 104), gy = Math.min(Math.max(at.y, 70), size.h - 60);
+        const dx = gx - w.x, dy = gy - w.y, far = Math.hypot(dx, dy), k = 1 - Math.exp(-dt * 3.4);
+        // A slight arc, so they glide rather than run on rails.
+        w.x += dx * k - dy * k * 0.16 * Math.min(1, far / 160);
+        w.y += dy * k + dx * k * 0.16 * Math.min(1, far / 160);
+        w.el.style.transform = `translate3d(${w.x}px, ${w.y}px, 0)`;
+        if (far < 7 && !w.until) {
+          w.until = now + stay * 1000;
+          w.el.querySelector("[data-ring]")?.animate([{ transform: "scale(0.3)", opacity: 1 }, { transform: "scale(2.4)", opacity: 0 }], { duration: 620, easing: "ease-out" });
+        }
+        if (w.until && now > w.until) { w.until = 0; w.step++; }
       });
-      (now.width < 1024 ? scatterSmall : scatter).forEach((spot, i) => {
-        animate(root.querySelector<HTMLElement>(`[data-carrier="${i}"]`)!, { x: spot[0] * now.width, y: spot[1] * now.height }, { duration: 0 });
+      drifting.forEach((d, i) => {
+        const t = now / 1000, x = d.x * size.w + Math.sin(t * (0.35 + (i % 4) * 0.09) + i * 2) * 26, y = d.y * size.h + Math.cos(t * (0.3 + (i % 5) * 0.07) + i) * 20;
+        d.el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${d.tilt + Math.sin(t * 0.6 + i) * 10}deg)`;
       });
     };
-    addEventListener("resize", onResize);
+    const seen = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (e.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(loop); }
+    });
+    seen.observe(host);
+    addEventListener("resize", measure);
     // Thirteen letters, thirteen cursors: each one flies its letter in, lets go and wanders off.
     host.querySelectorAll<HTMLElement>("[data-letter]").forEach(async (letter, i) => {
       const cursor = root.querySelector<HTMLElement>(`[data-carrier="${i}"]`)!;
@@ -95,10 +124,14 @@ export function AgentCursors({ stage, run }: { stage: React.RefObject<HTMLDivEle
       await fly[1];
       if (dead) return;
       const spot = (small ? scatterSmall : scatter)[i];
-      controls.push(animate(cursor, { x: spot[0] * box.width, y: spot[1] * box.height, rotate: ((i * 47) % 70) - 35 }, { duration: 1.5, delay: 0.25 + (i % 5) * 0.12, ease: easeApple }));
+      const tilt = ((i * 47) % 70) - 35;
+      const leave = animate(cursor, { x: spot[0] * box.width, y: spot[1] * box.height, rotate: tilt }, { duration: 1.5, delay: 0.25 + (i % 5) * 0.12, ease: easeApple });
+      controls.push(leave);
+      await leave;
+      if (!dead) drifting.set(i, { x: spot[0], y: spot[1], tilt, el: cursor });
     });
-    return () => { host.querySelectorAll<HTMLElement>("[data-letter]").forEach((l) => { l.style.transform = "none"; }); removeEventListener("resize", onResize); dead = true; controls.forEach((c) => c.stop()); };
-  }, [run, reduced, stage]);
+    return () => { host.querySelectorAll<HTMLElement>("[data-letter]").forEach((l) => { l.style.transform = "none"; }); removeEventListener("resize", measure); seen.disconnect(); cancelAnimationFrame(frame); dead = true; controls.forEach((c) => c.stop()); };
+  }, [run, reduced, stage, swarm]);
 
   return (
     <div ref={layer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden motion-reduce:hidden">
@@ -109,7 +142,10 @@ export function AgentCursors({ stage, run }: { stage: React.RefObject<HTMLDivEle
               <span key={c} className={`absolute size-[7px] bg-black ${c}`} style={{ border: `1.5px solid ${a.color}` }} />
             ))}
           </div>
-          <div data-cursor={i} className="absolute left-0 top-0 opacity-0"><AgentCursor agent={a} /></div>
+          <div data-cursor={i} className="absolute left-0 top-0 opacity-0">
+            <span data-ring className="absolute -left-3 -top-3 size-8 rounded-full opacity-0" style={{ border: `2px solid ${a.color}` }} />
+            <AgentCursor agent={a} />
+          </div>
         </div>
       ))}
       {scatter.map((_, i) => (

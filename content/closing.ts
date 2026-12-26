@@ -1,7 +1,7 @@
 /** Copy for the last three sections: experience, skills and the footer. */
 export const experienceCopy = {
   label: "Experience",
-  heading: "Two internships, two papers and an ICPC regional.",
+  heading: "Two internships and two papers.",
   lead: "Newest first, from Calyb AI back to IIIT Vadodara.",
 };
 

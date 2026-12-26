@@ -22,7 +22,7 @@ export function Byline({ project, detail }: { project: Project; detail?: string 
       <OrgLogo org={project.org} size={40} />
       <div className="leading-tight">
         <div className="font-medium">{project.title}</div>
-        <div className="mt-1 text-[0.9375rem] text-dim">{orgs[project.org].name}{detail && `, ${detail}`}</div>
+        <div className="mt-1 text-[0.9375rem] text-dim">{[orgs[project.org].name, orgs[project.org].city, detail].filter(Boolean).join(", ")}</div>
       </div>
     </div>
   );
@@ -37,6 +37,7 @@ const shapes: Record<Project["visual"], Shape> = {
   latency: { width: "960px", split: "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]", headline: BIG },
   fanout: { width: "880px", split: "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]", flip: true, fill: true, headline: MID },
   graph: { width: "1120px", split: "lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)]", fill: true, headline: BIG },
+  rooms: { width: "940px", split: "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]", headline: MID },
   curve: { width: "900px", split: "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]", headline: MID },
 };
 export const cardWidth = (project: Project) => shapes[project.visual].width;

@@ -4,7 +4,7 @@ import type { Milestone } from "./types";
 export const milestones: Milestone[] = [
   {
     id: "calyb", kind: "work", org: "calyb", date: "Aug 2026 – Present",
-    title: "Software Engineer Intern", place: "Calyb AI, remote",
+    title: "Software Engineer Intern", place: "Calyb AI, Bengaluru (remote)",
     detail: "Generative AI and backend, across two products.",
     points: [
       "Agentic pipeline that replaces 15 to 30 minutes of manual research per product",
@@ -14,7 +14,7 @@ export const milestones: Milestone[] = [
   },
   {
     id: "wininfosoft", kind: "work", org: "wininfosoft", date: "Mar – Aug 2026",
-    title: "Software Engineer Intern", place: "WinInfosoft Pvt. Ltd., remote",
+    title: "Software Engineer Intern", place: "WinInfosoft Pvt. Ltd., Noida (remote)",
     detail: "AI platform and backend for a multi-tenant workspace.",
     points: [
       "End-to-end latency cut from 8 to 14 seconds down to 1.2",
@@ -31,11 +31,6 @@ export const milestones: Milestone[] = [
     id: "icvgip", kind: "research", date: "Dec 2025",
     title: "Explainable AI for detecting AI-generated images", place: "Accepted at ICVGIP 2025",
     detail: "ResNet50, VGG and EfficientNet pipelines reached 98.12% accuracy on deepfake benchmarks. Grad-CAM and LIME analysis drove gains of more than 3%.",
-  },
-  {
-    id: "icpc", kind: "competition", date: "2025",
-    title: "ICPC Asia West Regionalist", place: "All India rank 314, top 0.5%",
-    detail: "Also LeetCode Knight, in the top 5%, and 3-star on CodeChef.",
   },
   {
     id: "iiitv", kind: "education", date: "2023 – 2027",
