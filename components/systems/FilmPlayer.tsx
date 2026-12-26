@@ -15,7 +15,7 @@ function makeComposition(id: FilmId) {
     return <AbsoluteFill><Frame t={frame / fps} W={width} H={height} /></AbsoluteFill>;
   });
 }
-const compositions = { crew: makeComposition("crew"), latency: makeComposition("latency"), pipeline: makeComposition("pipeline") };
+const compositions = { crew: makeComposition("crew") };
 
 /** Jump to second `to`, or to `settled` while paused, so a still frame is never mid-transition. `n` makes repeat requests distinct. */
 export type Seek = { to: number; settled: number; n: number };
