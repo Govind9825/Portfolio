@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* ── Design tokens. Source of truth: CLAUDE.md ─────────────────────── */
+@theme {
+  --color-field: #0a1020;
+  --color-panel: #111a2f;
+  --color-panel-2: #16213a;
+  --color-rule: #1f2c48;
+  --color-ink: #e7ebf3;
+  --color-ink-dim: #8b97b1;
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+
+  --color-agent-layout: #5cc8ff;
+  --color-agent-design: #ff6fa8;
+  --color-agent-content: #b49cff;
+  --color-agent-three: #3ddbb0;
+
+  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* 1.25 scale on 18px base */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.1875rem;
+  --text-3xl: 2.75rem;
+  --text-4xl: 3.5rem;
+  --text-5xl: 5.5rem;
+  --text-6xl: 8rem;
+
+  --ease-agent: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Theme = accent only. Base palette never changes. */
+:root {
+  --signal: #ffb547;
+  --signal-ink: #1a1203;
+  --grid-size: 64px;
+  color-scheme: dark;
+}
+:root[data-theme="ai"] { --signal: #3ddbb0; --signal-ink: #031a14; }
+:root[data-theme="frontend"] { --signal: #5cc8ff; --signal-ink: #021522; }
+:root[data-theme="design"] { --signal: #ff6fa8; --signal-ink: #22030f; }
+
+html {
+  background: var(--color-field);
+  color: var(--color-ink);
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  background: var(--color-field);
+  min-height: 100dvh;
+  text-rendering: optimizeLegibility;
+}
+
+/* The build floor: the grid the agents work on. Stays forever. */
+.build-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-rule) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-rule) 55%, transparent) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 30%, transparent 100%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+}
+.skip-link:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
