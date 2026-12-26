@@ -83,7 +83,8 @@ export function AgentLayer() {
             x: vw * 0.02 + ((cell % cols) + 0.08 + noise(id) * 0.8) * ((vw * 0.92) / cols),
             y: 84 + (Math.floor(cell / cols) + 0.05 + noise(id + 0.5) * 0.85) * ((vh - 150) / rows),
           };
-          if (!document.elementFromPoint(spot.x + 8, spot.y + 8)?.closest("p, h1, h2, h3, li, a, button")) break;
+          const onText = (dx: number, dy: number) => document.elementFromPoint(spot.x + dx, spot.y + dy)?.closest("p, h1, h2, h3, li, a, button");
+          if (!onText(8, 8) && !(n < staff() && onText(60, 34))) break;
         }
         return { ...spot, tilt: (noise(n * 3 + seed * 31) - 0.5) * (n < staff() ? 64 : 200) };
       });

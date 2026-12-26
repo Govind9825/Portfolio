@@ -50,14 +50,6 @@ function Metric({ project }: { project: Project }) {
   );
 }
 
-/** Each project sits on its own bright paper. Dark text on all of them stays well above 4.5:1. */
-const PAPER: Record<string, string | undefined> = {
-  "competitive-intelligence": "#ffe08a",
-  "ai-workspace": "#ffc9d6",
-  "assessment-agent": "#b9f2d6",
-  "pricing-models": "#c5defc",
-};
-
 export function ProjectCard({ project, isOpen, onOpen, drift }: { project: Project; isOpen: boolean; onOpen: OpenHandler; drift: MotionValue<number> }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -106,7 +98,7 @@ export function ProjectCard({ project, isOpen, onOpen, drift }: { project: Proje
       className="relative h-full text-fg"
     >
       {/* layoutDependency: only opening and closing may move this, never a resize or reflow above it. */}
-      <motion.div layoutDependency={isOpen} layoutId={reduce ? undefined : surfaceId(project)} transition={surfaceMove} className={`absolute inset-0 ${toneOf(project) === "dark" ? "bg-bg" : "bg-surface"}`} style={{ borderRadius: 32, background: PAPER[project.id] }} />
+      <motion.div layoutDependency={isOpen} layoutId={reduce ? undefined : surfaceId(project)} transition={surfaceMove} className={`absolute inset-0 ${toneOf(project) === "dark" ? "bg-bg" : "bg-surface"}`} style={{ borderRadius: 32 }} />
       <motion.div animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: 0.2, delay: isOpen ? 0 : 0.15 }} className="relative h-full">
         <div className={`flex h-full flex-col gap-5 p-5 md:gap-7 md:p-9 lg:grid lg:gap-12 lg:p-8 min-[1440px]:p-10 ${shape.split}`}>
           <div className={`flex flex-col ${shape.flip ? "lg:order-2" : ""}`}>
