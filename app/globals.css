@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Design contract. Every section sets data-tone; colours below resolve from it. */
+[data-tone="dark"], :root {
+  --bg: #000000; --surface: #161617; --surface-2: #232325;
+  --fg: #f5f5f7; --dim: #a1a1a6; --line: rgb(255 255 255 / 0.13);
+  --accent: #ff6b86; --accent-fg: #1d0007;
+  color-scheme: dark;
+}
+[data-tone="light"] {
+  --bg: #f5f5f7; --surface: #ffffff; --surface-2: #ececf0;
+  --fg: #1d1d1f; --dim: #63636a; --line: rgb(0 0 0 / 0.11);
+  --accent: #bf1f45; --accent-fg: #ffffff;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  /* Agent cursors. Used only for cursor arrows, their tags and diagram roles. */
+  --color-planner: #ff6b86;
+  --color-retriever: #ffb84d;
+  --color-builder: #58ddb0;
+  --color-validator: #6cc3ff;
+  --font-display: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  /* No scroll-padding here: it shifts native scroll timelines. Section padding already clears the navbar. */
+  html { background: #000; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.011em; color: var(--fg); background: #000; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+  h1, h2, h3 { text-wrap: balance; font-weight: 600; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: #ff6b86; color: #1d0007; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 48px); }
+  .section { padding-block: clamp(96px, 13vw, 200px); }
+  .display-xl { font-size: clamp(3.25rem, 12vw, 12rem); line-height: 0.92; letter-spacing: -0.04em; font-weight: 500; font-family: var(--font-display); }
+  .display-lg { font-size: clamp(2.5rem, 6.2vw, 5.75rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 500; font-family: var(--font-display); }
+  .display-md { font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.12; letter-spacing: -0.022em; font-weight: 500; font-family: var(--font-display); }
+  .lead { font-size: clamp(1.1875rem, 1.75vw, 1.5rem); line-height: 1.4; letter-spacing: -0.017em; }
+
+  /* Liquid Glass. Floating controls only, never content cards. */
+  .glass {
+    --glass-tint: rgb(40 40 44 / 0.52); --glass-edge: rgb(255 255 255 / 0.18); --glass-shine: rgb(255 255 255 / 0.28);
+    background: var(--glass-tint);
+    -webkit-backdrop-filter: blur(22px) saturate(185%); backdrop-filter: blur(22px) saturate(185%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 -1px 1px rgb(255 255 255 / 0.05), 0 10px 40px rgb(0 0 0 / 0.22);
+  }
+  [data-tone="light"].glass, [data-tone="light"] .glass {
+    --glass-tint: rgb(255 255 255 / 0.62); --glass-edge: rgb(0 0 0 / 0.07); --glass-shine: rgb(255 255 255 / 0.95);
+    box-shadow: inset 0 1px 0 var(--glass-shine), 0 10px 40px rgb(0 0 0 / 0.1);
+  }
+  .skip-link { position: fixed; left: 16px; top: -80px; z-index: 100; }
+  .skip-link:focus { top: 16px; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
