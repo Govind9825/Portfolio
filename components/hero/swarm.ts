@@ -75,7 +75,7 @@ void main() {
   vRot = mix(vec2(0.0, 1.0), dn, isArrow);
   vGlyph = mix(aLook.y, uArrow, isArrow);
   vFill = (1.0 - isArrow) * 0.52 * pow(aLook.x, 1.35);
-  float tone = min(1.0, 0.07 + pow(aLook.x, 1.25) * 1.5);
+  float tone = min(1.0, 0.07 + pow(aLook.x, 1.2) * 1.65);
   // Relief shading keeps the far side of the bust darker as it turns.
   tone *= 0.82 + 0.18 * smoothstep(-0.31, 0.15, position.z);
   float base = smoothstep(-1.0, -0.5, position.y);
@@ -191,11 +191,12 @@ export async function createSwarm(canvas: HTMLCanvasElement, frame: HTMLElement,
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     if (!width || !height) return;
-    const dpr = Math.min(devicePixelRatio, 2);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
     const box = frame.getBoundingClientRect(), stage = canvas.getBoundingClientRect();
     unit = box.height / 2; // css px per world unit at z = 0
+    // The smallest glyph needs about 5 device pixels, or the grid beats against the screen as moire.
+    const dpr = Math.min(Math.max(devicePixelRatio, 5 / (uniforms.uCell.value * unit)), Math.max(2, Math.min(devicePixelRatio, 2.5)));
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width, height, false);
     const visible = height / unit;
     const dist = visible / 2 / Math.tan((FOV * Math.PI) / 360);
     camera.aspect = width / height;

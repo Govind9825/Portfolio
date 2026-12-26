@@ -9,7 +9,7 @@ import { easeApple } from "@/lib/motion";
 const plan = [
   { target: "first", at: 0.35, from: [-0.1, 0.2], rest: [0.3, 0.2], restSmall: [0.1, 0.36] },
   { target: "last", at: 0.7, from: [1.1, 0.1], rest: [0.62, 0.155], restSmall: [0.72, 0.34] },
-  { target: "actions", at: 1.9, from: [1.1, 0.9], rest: [0.755, 0.56], restSmall: [0.7, 0.6] },
+  { target: "actions", at: 1.9, from: [1.1, 0.9], rest: [0.755, 0.56], restSmall: [0.7, 0.515] },
   { target: "headline", at: 1.4, from: [-0.1, 0.95], rest: [0.235, 0.66], restSmall: [0.06, 0.58] },
 ] as const;
 

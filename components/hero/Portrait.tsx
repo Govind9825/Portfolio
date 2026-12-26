@@ -15,7 +15,7 @@ export function Portrait({ progress, run, onBuilt }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const swarm = useRef<Swarm | null>(null);
   const done = useRef(onBuilt);
-  done.current = onBuilt;
+  useEffect(() => { done.current = onBuilt; });
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<"loading" | "live" | "still">("loading");
 
