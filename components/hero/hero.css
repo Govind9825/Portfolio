@@ -1,4 +1,4 @@
-.hero { position: relative; height: 330svh; --bust-h: min(56svh, 122vw); --bust-b: 25.5svh; }
+.hero { position: relative; height: 330svh; --bust-h: min(49svh, 112vw); --bust-b: 25.5svh; }
 .hero-stage { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; }
 
 /* The bust's box. The WebGL scene measures this, so layout lives in one place. */
@@ -29,7 +29,7 @@
 .hero-word { display: inline-block; }
 
 @media (min-width: 640px) and (max-width: 1023px) {
-  .hero { --bust-h: min(62svh, 100vw); --bust-b: 20svh; }
+  .hero { --bust-h: min(54svh, 92vw); --bust-b: 20svh; }
   .hero-name, .hero-copy { left: 32px; right: 32px; }
   .hero-rebuild { right: 32px; }
 }

@@ -18,7 +18,8 @@ export function decodeAvatar(buffer: ArrayBuffer): AvatarData {
       position[i * 3 + k] = view.getInt16(o + k * 2, true) / 16000;
       normal[i * 3 + k] = view.getInt8(o + 6 + k) / 127;
     }
-    look[i] = view.getUint8(o + 9);
+    const material = view.getUint8(o + 9);
+    look[i] = material === 4 ? 2 : material; // the sculpted chest mark is too small to read, so it is plain hoodie
     for (let k = 0; k < 4; k++) seed[i * 4 + k] = rand();
   }
   return { count, position, normal, look, seed };
