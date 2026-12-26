@@ -2,10 +2,10 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 type Variant = "primary" | "glass" | "quiet";
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[1.0625rem] font-medium tracking-[-0.015em] whitespace-nowrap transition-[transform,background-color,opacity] duration-200 ease-apple active:scale-[0.97]";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full text-[1.0625rem] font-medium tracking-[-0.015em] whitespace-nowrap transition-[transform,background-color,opacity] duration-200 ease-apple active:scale-[0.97]";
 const variants: Record<Variant, string> = {
-  primary: "bg-fg text-bg hover:opacity-85",
-  glass: "glass text-fg hover:brightness-110",
+  primary: "px-5 bg-fg text-bg hover:opacity-85",
+  glass: "px-5 glass text-fg hover:brightness-110",
   quiet: "text-fg underline decoration-line underline-offset-4 hover:decoration-current px-1",
 };
 
