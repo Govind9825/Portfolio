@@ -1,3 +1,4 @@
+import { AgentLayer } from "@/components/agents/AgentLayer";
 import { Experience } from "@/components/experience/Experience";
 import { Footer } from "@/components/footer/Footer";
 import { Hero } from "@/components/hero/Hero";
@@ -18,6 +19,7 @@ export default function Page() {
         <Skills />
       </main>
       <Footer />
+      <AgentLayer />
     </>
   );
 }

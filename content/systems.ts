@@ -4,10 +4,10 @@
 export const systems = {
   headline: "Watch the work move.",
   intro: "Small arrows carry the load in every film here. Each one is an agent with a single job, and every number comes from systems I built at calyb and wininfosoft.",
-  reel: {
-    title: "Showreel",
+  crew: {
+    title: "Crew film",
     description:
-      "A 20-second typographic film. A bar labelled 8 to 14 seconds is pushed down to 1.2 seconds. Filings stream in and line up as a comparison grid. Held-out accuracy counts from 94% to 97% on 761 expert-verified facts. A set of questions fans out to be checked, one fails, and it goes back alone.",
+      "A 12-second looping film. The icons of Claude, Gemini and Codex, three tools Govind works with, split open and release streams of small pointers. A rose pointer, standing for Govind, leads, and the streams bend together to draw a browser window with a headline, a chart and a chat bubble. The window settles, then breaks back into pointers that fly home. Text reads: I direct. They build. I check every line.",
   },
   latency: {
     title: "Latency film",
@@ -31,6 +31,8 @@ export const systems = {
     ],
   },
 };
+
+export const crewText = { direct: "I direct. They build.", check: "I check every line." };
 
 export const reelText = {
   before: ["8 to 14", "seconds."],

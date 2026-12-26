@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { crewColors } from "@/content/agents";
 import type { SkillGroup } from "@/content/types";
 
 /** Text of the rows that step back. 5.1:1 on black. */
@@ -15,12 +16,13 @@ export function SkillRows({ groups }: { groups: SkillGroup[] }) {
 
   return (
     <div className="mt-16 md:mt-24">
-      {groups.map(({ id, label, note, items }) => {
+      {groups.map(({ id, label, note, items }, g) => {
         const on = active === id;
         const off = active !== null && !on;
         return (
           <div
             key={id}
+            data-build="row"
             className="relative grid gap-x-8 gap-y-5 border-t border-line py-9 md:grid-cols-12 md:items-baseline md:py-12"
             onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(id)}
             onPointerLeave={() => setHovered(null)}
@@ -52,7 +54,7 @@ export function SkillRows({ groups }: { groups: SkillGroup[] }) {
             >
               {items.map((item, i) => (
                 <li key={item} className="inline">
-                  <span className="whitespace-nowrap">
+                  <span className={`whitespace-nowrap ${fade}`} style={off ? undefined : { color: crewColors[(g * 5 + i + 4) % crewColors.length] }}>
                     {item}
                     {i < items.length - 1 && <span aria-hidden>,</span>}
                   </span>{" "}

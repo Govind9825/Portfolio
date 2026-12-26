@@ -3,13 +3,13 @@
 
 /* The bust's box. The WebGL scene measures this, so layout lives in one place. */
 .hero-bust {
-  position: absolute; z-index: 5; bottom: var(--bust-b); height: var(--bust-h); aspect-ratio: 1024 / 1107;
-  left: 50%; transform: translateX(-45.5%);
+  position: absolute; z-index: 5; bottom: var(--bust-b); height: var(--bust-h); aspect-ratio: 1;
+  left: 50%; transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent);
 }
 .hero-name {
   position: absolute; z-index: 1; left: 20px; right: 20px; top: calc(76px + env(safe-area-inset-top));
-  font-size: min(21vw, 11.5svh); line-height: 0.86; letter-spacing: -0.062em; font-weight: 600;
+  font-size: min(21vw, 11.5svh); line-height: 0.86; letter-spacing: -0.045em; font-weight: 500; font-family: var(--font-display);
 }
 .hero-first, .hero-last { display: block; }
 .hero-last { text-align: right; }
@@ -20,8 +20,12 @@
 .hero-scrim { position: absolute; z-index: 15; inset: 55% 0 0; pointer-events: none; background: linear-gradient(transparent, #000 46%); }
 .hero-rebuild { position: absolute; z-index: 21; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); }
 .hero-statement {
-  position: absolute; z-index: 20; top: 50%; left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px); max-width: 14.5em; transform: translateY(-50%); pointer-events: none;
+  position: absolute; z-index: 20; top: 50%; left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px); max-width: 76rem; transform: translateY(-50%); pointer-events: none;
 }
+.hero-sign { height: clamp(90px, 13vw, 170px); margin-top: 28px; }
+/* Held back until the cursors take over, and shown regardless after a moment if they never do. */
+.hero-letter { display: inline-block; animation: hero-letter 0.4s 1.6s both; }
+@keyframes hero-letter { from { opacity: 0; } to { opacity: 1; } }
 .hero-word { display: inline-block; }
 
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -35,7 +39,7 @@
   .hero-name {
     top: auto; bottom: calc(var(--bust-h) * 0.55); left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px);
     display: flex; justify-content: space-between;
-    font-size: min(calc((92vw - var(--bust-h) * 0.36) / 6.5), 15rem);
+    font-size: min(calc((92vw - var(--bust-h) * 0.47) / 6.5), 15rem);
   }
   .hero-copy {
     left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px); bottom: 44px;
@@ -54,8 +58,16 @@
   .hero-bust { bottom: auto; top: calc(100svh - var(--bust-h) - var(--bust-b)); }
   .hero-copy { bottom: auto; top: 100svh; transform: translateY(calc(-100% - 32px)); }
   .hero-rebuild { display: none; }
+  .hero-letter { animation: none; }
+  .hero-first, .hero-last { opacity: 1 !important; transform: none !important; }
+  .hero-copy, .hero-scrim { opacity: 1 !important; pointer-events: auto !important; }
+  .hero-scrim { pointer-events: none !important; inset: auto 0 auto; top: 55svh; height: 45svh; }
   .hero-statement { position: relative; inset: auto; transform: none; margin: clamp(64px, 10vw, 140px) clamp(20px, 4vw, 64px); }
-  .hero-word { opacity: 1 !important; transform: none !important; }
+  .hero-sign { height: clamp(90px, 13vw, 170px); margin-top: 28px; }
+/* Held back until the cursors take over, and shown regardless after a moment if they never do. */
+.hero-letter { display: inline-block; animation: hero-letter 0.4s 1.6s both; }
+@keyframes hero-letter { from { opacity: 0; } to { opacity: 1; } }
+.hero-word { opacity: 1 !important; transform: none !important; }
 }
 @media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
   .hero-name { bottom: auto; top: calc(100svh - var(--bust-h) * 0.69); }

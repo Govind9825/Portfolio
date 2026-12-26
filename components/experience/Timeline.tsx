@@ -83,7 +83,7 @@ function Entry({ milestone, reached, last }: { milestone: Milestone; reached: bo
   return (
     <li data-reached={reached} className={`group/entry ${last ? "" : work ? "pb-20 md:pb-28" : "pb-14 md:pb-16"}`}>
       {work ? (
-        <>
+        <div data-build="card">
           <div className="flex items-center gap-4">
             {org && (
               <span className="flex opacity-60 transition-opacity duration-500 ease-apple group-data-[reached=true]/entry:opacity-100">
@@ -104,9 +104,9 @@ function Entry({ milestone, reached, last }: { milestone: Milestone; reached: bo
               ))}
             </ul>
           )}
-        </>
+        </div>
       ) : (
-        <>
+        <div data-build="row">
           <p className={`text-[0.9375rem] tabular-nums ${soft}`}>{date}</p>
           <h3 className={`mt-1.5 max-w-[34ch] text-[1.375rem] leading-[1.2] tracking-[-0.022em] ${strong}`}>{title}</h3>
           <p className={`mt-1.5 ${strong}`}>{place}</p>
@@ -122,7 +122,7 @@ function Entry({ milestone, reached, last }: { milestone: Milestone; reached: bo
               <span className="sr-only"> {contactCopy.newTab}</span>
             </a>
           )}
-        </>
+        </div>
       )}
     </li>
   );

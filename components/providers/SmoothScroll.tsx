@@ -53,6 +53,12 @@ function scrollsInDialog(target: EventTarget | null) {
   return false;
 }
 const block = (e: Event) => { if (!scrollsInDialog(e.target)) e.preventDefault(); };
+const scrollKeys = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+/** Keys scroll the page whenever focus is outside the sheet's scroller, for instance after tabbing past its last control. */
+const blockKeys = (e: KeyboardEvent) => {
+  const pressing = e.key === " " && (e.target as Element).closest("button");
+  if (scrollKeys.has(e.key) && !pressing) block(e);
+};
 
 /**
  * Freezes page scroll while `locked` is true. Safe to use from several places at once.
@@ -65,11 +71,13 @@ export function useLenisLock(locked: boolean) {
       lenis?.stop();
       addEventListener("wheel", block, { passive: false });
       addEventListener("touchmove", block, { passive: false });
+      addEventListener("keydown", blockKeys);
     }
     return () => {
       if (--locks > 0) return;
       removeEventListener("wheel", block);
       removeEventListener("touchmove", block);
+      removeEventListener("keydown", blockKeys);
       lenis?.start();
     };
   }, [locked]);

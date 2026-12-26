@@ -8,7 +8,7 @@ export function Footer() {
     <footer id="contact" data-tone="dark" className="relative bg-bg text-fg">
       <div className="wrap">
         <div className="border-t border-line pt-[clamp(80px,11vw,168px)]">
-          <h2 className="display-lg max-w-[15ch]">{contactCopy.heading}</h2>
+          <h2 data-build="heading" className="display-lg max-w-[15ch]">{contactCopy.heading}</h2>
           <p className="lead mt-6 max-w-[38ch] text-dim">{profile.availability}</p>
 
           <CopyEmail email={profile.email} />

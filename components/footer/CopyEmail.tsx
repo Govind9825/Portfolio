@@ -44,7 +44,7 @@ export function CopyEmail({ email }: { email: string }) {
   const announcement = status === "copied" ? contactCopy.copiedAnnouncement : status === "selected" ? contactCopy.selectedAnnouncement : "";
 
   return (
-    <div className="@container mt-16 md:mt-28">
+    <div data-build="row" className="@container mt-16 md:mt-28">
       <button
         type="button"
         onClick={copy}
@@ -55,7 +55,7 @@ export function CopyEmail({ email }: { email: string }) {
         className="block w-full rounded-lg text-left"
       >
         {/* Sized from the container so the address always fits on one line. */}
-        <span ref={address} className="block text-[8.6cqi] leading-[1.15] font-semibold tracking-[-0.05em] whitespace-nowrap select-text">
+        <span ref={address} className="block text-[9.1cqi] leading-[1.15] font-semibold tracking-[-0.05em] whitespace-nowrap select-text">
           {email}
         </span>
         <motion.span

@@ -1,187 +1,239 @@
 "use client";
 
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
-import { nav, profile } from "@/content/profile";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { AgentCursor } from "@/components/ui/AgentCursor";
+import { agents, crewColors } from "@/content/agents";
+import { destinations, navStatus, paletteCopy, type Destination } from "@/content/nav-status";
+import { profile } from "@/content/profile";
 import type { Tone } from "@/content/types";
-import { spring } from "@/lib/motion";
+import { easeApple, spring } from "@/lib/motion";
+import { GBMark } from "./GBMark";
 import { useSectionAtLine } from "./useSectionAtLine";
 
-/** Vertical centre of the capsule: 14px offset plus half of its 52px height. */
-const NAV_LINE = 40;
+const NAV_LINE = 38;
 const READING_LINE = 0.4;
 const HERO = { id: "hero", tone: "dark" } as const;
-const lastLink = nav[nav.length - 1].href;
+const ROW = 44;
 
-/** Denser than the default glass so labels keep 4.5:1 over any image, not just flat tones. */
-const tint: Record<Tone, string> = { dark: "rgb(28 28 30 / 0.66)", light: "rgb(255 255 255 / 0.66)" };
-
-/** Light catching the rim: bright along the top, a fainter return along the bottom. */
-const rim: CSSProperties = {
-  padding: 1,
-  background: "linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08) 38%, transparent 62%, rgb(255 255 255 / 0.24))",
-  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+/** Dense enough for 4.5:1 text over any image; denser still once it holds the list. */
+const tint: Record<Tone, [string, string]> = {
+  dark: ["rgb(28 28 30 / 0.7)", "rgb(22 22 24 / 0.88)"],
+  light: ["rgb(255 255 255 / 0.7)", "rgb(255 255 255 / 0.88)"],
 };
-const sheen: CSSProperties = { background: "radial-gradient(70% 30px at 50% 0, rgb(255 255 255 / 0.12), transparent)" };
+
+/** One line of agent activity, typed out whenever the section changes. */
+function Status({ section }: { section: string }) {
+  const reduced = useReducedMotion();
+  const { agent: id, text } = navStatus[section] ?? navStatus.hero;
+  const agent = agents.find((a) => a.id === id) ?? agents[0];
+  const line = useRef<HTMLSpanElement>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    const el = line.current;
+    if (!el) return;
+    if (first.current || reduced) {
+      first.current = false;
+      el.textContent = text;
+      return;
+    }
+    let n = 0;
+    const timer = setInterval(() => {
+      el.textContent = text.slice(0, ++n);
+      if (n >= text.length) clearInterval(timer);
+    }, 16);
+    return () => clearInterval(timer);
+  }, [text, reduced]);
+
+  return (
+    <span aria-hidden="true" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+      <span className="grid size-[22px] shrink-0 place-items-center rounded-full text-black transition-colors duration-300" style={{ background: agent.color, boxShadow: "0 0 0 1px rgb(0 0 0 / 0.12)" }}>
+        {agent.icon ? (
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd"><path d={agent.icon} /></svg>
+        ) : (
+          <span className="text-[12px] leading-none font-bold">{agent.name[0]}</span>
+        )}
+      </span>
+      <span ref={line} className="truncate">{navStatus.hero.text}</span>
+    </span>
+  );
+}
 
 export function Navbar() {
   const behind = useSectionAtLine(NAV_LINE, HERO);
   const reading = useSectionAtLine(READING_LINE, HERO);
   const [open, setOpen] = useState(false);
-  const [scrollingDown, setScrollingDown] = useState(false);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
-  const capsule = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
-  const transition = reduced ? { duration: 0 } : spring;
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const refocus = useRef(false);
 
-  const { scrollY, scrollYProgress } = useScroll();
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const delta = y - (scrollY.getPrevious() ?? 0);
-    if (Math.abs(delta) > 2) setScrollingDown(delta > 0);
-  });
-  // A short footer may never reach the reading line, so the end of the page counts as its link.
+  const { scrollYProgress } = useScroll();
   useMotionValueEvent(scrollYProgress, "change", (p) => setAtEnd(p > 0.998));
 
-  const here = atEnd ? lastLink : `#${reading.id}`;
-  const active = nav.find((link) => link.href === here)?.href;
-  // The pill rests on the last active link while hidden, so it always has somewhere to slide from.
-  const [pillOn, setPillOn] = useState(nav[0].href);
-  if (active && active !== pillOn) setPillOn(active);
+  const matches = destinations.filter((d) => d.label.toLowerCase().includes(query.trim().toLowerCase()));
 
-  const condensed = scrollingDown && behind.id !== HERO.id && !open;
+  const show = () => {
+    setQuery("");
+    setIndex(0);
+    setOpen(true);
+  };
+  const hide = (returnFocus: boolean) => {
+    refocus.current = returnFocus;
+    setOpen(false);
+  };
 
   useEffect(() => {
-    if (!open) return;
+    if (open) input.current?.focus({ preventScroll: true });
+    else if (refocus.current) {
+      refocus.current = false;
+      trigger.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      toggle.current?.focus();
+      const typing = (e.target as Element).closest?.("input, textarea, select, [contenteditable=true]");
+      const combo = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
+      if (combo || (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+        if (document.querySelector('[aria-modal="true"]')) return;
+        e.preventDefault();
+        if (!open) show();
+      } else if (e.key === "Escape" && open) hide(true);
     };
     const onPointer = (e: PointerEvent) => {
-      if (!capsule.current?.contains(e.target as Node)) setOpen(false);
+      if (open && !root.current?.contains(e.target as Node)) hide(false);
     };
-    const wide = window.matchMedia("(min-width: 768px)");
-    const onWide = () => setOpen(false);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
-    wide.addEventListener("change", onWide);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
-      wide.removeEventListener("change", onWide);
     };
   }, [open]);
 
-  const onBlur = (e: FocusEvent<HTMLDivElement>) => {
-    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+  const choose = async (d: Destination) => {
+    if (!d.copy) return hide(false);
+    try {
+      await navigator.clipboard.writeText(d.copy);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+        hide(true);
+      }, 900);
+    } catch {
+      window.location.href = `mailto:${d.copy}`;
+    }
+  };
+
+  const onInputKey = (e: ReactKeyboardEvent) => {
+    const n = matches.length;
+    if (!n) return;
+    if (e.key === "ArrowDown") setIndex((index + 1) % n);
+    else if (e.key === "ArrowUp") setIndex((index - 1 + n) % n);
+    else if (e.key === "Enter") document.getElementById(`nav-option-${index}`)?.click();
+    else return;
+    e.preventDefault();
   };
 
   return (
-    <motion.header
-      layoutRoot
-      className="pointer-events-none fixed inset-x-0 top-[max(14px,calc(env(safe-area-inset-top)+4px))] z-50 flex justify-center px-3"
-    >
+    <header className="pointer-events-none fixed inset-x-0 top-[max(14px,calc(env(safe-area-inset-top)+4px))] z-50 flex justify-center px-3">
       <div
-        ref={capsule}
+        ref={root}
         data-tone={behind.tone}
-        onBlur={onBlur}
-        style={{ "--glass-tint": tint[behind.tone] } as CSSProperties}
-        className="glass pointer-events-auto relative backdrop-blur-[22px] backdrop-saturate-[185%] w-full max-w-[440px] rounded-[26px] text-[0.9375rem] tracking-[-0.012em] transition-[background-color,border-color,box-shadow] duration-300 md:w-auto md:max-w-none"
+        onBlur={(e) => {
+          if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) hide(false);
+        }}
+        style={{ "--glass-tint": tint[behind.tone][open ? 1 : 0] } as CSSProperties}
+        className="glass pointer-events-auto relative w-full max-w-[460px] overflow-hidden rounded-[24px] text-[0.9375rem] text-fg backdrop-blur-[22px] backdrop-saturate-[185%] transition-[background-color,border-color,box-shadow] duration-300"
       >
-        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={sheen} />
-        <span aria-hidden className="pointer-events-none absolute -inset-px rounded-[inherit]" style={rim} />
-
-        <div
-          className={`relative flex items-center justify-between transition-[height,padding,gap] duration-500 ease-apple ${
-            condensed ? "h-[46px] pr-1 pl-4 md:gap-4" : "h-[50px] pr-1.5 pl-5 md:gap-8"
-          }`}
-        >
-          <a
-            href="#hero"
-            onClick={() => setOpen(false)}
-            className={`flex h-11 origin-left items-center rounded-full font-semibold whitespace-nowrap text-fg transition-[color,scale] duration-300 ease-apple ${condensed ? "scale-95" : ""}`}
-          >
-            {profile.name}
+        <div className="relative flex h-[46px] items-center pr-1 pl-1.5">
+          <a href="#hero" aria-label={`${profile.name}, back to top`} onClick={() => hide(false)} className="grid h-11 w-11 shrink-0 sm:w-13 place-items-center rounded-full -outline-offset-4">
+            <GBMark className="h-[26px] w-auto" />
           </a>
-
-          <nav aria-label="Main" className="hidden md:block">
-            <ul className="flex items-center gap-0.5">
-              {nav.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    aria-current={active === link.href ? "location" : undefined}
-                    className="relative flex h-9 items-center rounded-full px-3.5 font-medium text-fg transition-colors duration-300 hover:bg-fg/8"
-                  >
-                    {pillOn === link.href && (
-                      <motion.span
-                        aria-hidden
-                        layoutId="nav-pill"
-                        layoutDependency={pillOn}
-                        initial={false}
-                        animate={{ opacity: active ? 1 : 0 }}
-                        transition={transition}
-                        style={{ borderRadius: 18 }}
-                        className="absolute inset-0 bg-fg/14"
-                      />
-                    )}
-                    <span className="relative">{link.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="flex items-center gap-1">
-            <a
-              href={profile.resume}
-              download
-              className="relative flex h-9 items-center rounded-full bg-fg px-4 font-medium text-bg transition-[background-color,color,opacity,scale] duration-300 ease-apple before:absolute before:-inset-y-1 before:inset-x-0 hover:opacity-85 active:scale-[0.97]"
-            >
-              Resume
-            </a>
-            <button
-              ref={toggle}
-              type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              aria-controls="nav-menu"
-              onClick={() => setOpen((v) => !v)}
-              className="relative grid size-11 place-items-center rounded-full text-fg transition-colors duration-300 md:hidden"
-            >
-              <Menu aria-hidden size={20} className={`col-start-1 row-start-1 transition-[opacity,rotate] duration-300 ease-apple ${open ? "rotate-45 opacity-0" : ""}`} />
-              <X aria-hidden size={20} className={`col-start-1 row-start-1 transition-[opacity,rotate] duration-300 ease-apple ${open ? "" : "-rotate-45 opacity-0"}`} />
+          {open ? (
+            <input
+              ref={input}
+              role="combobox"
+              aria-label={paletteCopy.open}
+              aria-expanded="true"
+              aria-controls="nav-options"
+              aria-autocomplete="list"
+              aria-activedescendant={matches.length ? `nav-option-${index}` : undefined}
+              placeholder={paletteCopy.placeholder}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setIndex(0);
+              }}
+              onKeyDown={onInputKey}
+              autoComplete="off"
+              className="h-11 min-w-0 flex-1 bg-transparent px-2 text-base text-fg caret-accent outline-none placeholder:text-dim"
+            />
+          ) : (
+            <button ref={trigger} type="button" aria-label={paletteCopy.open} aria-haspopup="listbox" aria-expanded="false" onClick={show} className="flex h-11 min-w-0 flex-1 items-center rounded-full px-1 text-left text-[0.8125rem] sm:px-2 sm:text-[0.9375rem] -outline-offset-4">
+              <Status section={atEnd ? "contact" : reading.id} />
             </button>
-          </div>
+          )}
+          <a
+            href={profile.resume}
+            download
+            className="relative ml-1 flex h-9 shrink-0 items-center rounded-full bg-fg px-3 font-medium sm:px-4 text-bg transition-[background-color,color,opacity] duration-300 before:absolute before:inset-x-0 before:-inset-y-1 hover:opacity-85"
+          >
+            Resume
+          </a>
+          <motion.span aria-hidden="true" style={{ scaleX: scrollYProgress }} className="pointer-events-none absolute inset-x-6 bottom-0 h-[2px] origin-left rounded-full bg-accent" />
         </div>
 
-        <motion.nav
-          id="nav-menu"
-          aria-label="Menu"
+        <motion.div
           inert={!open}
           initial={false}
-          animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-          transition={transition}
-          className="relative overflow-hidden md:hidden"
+          animate={{ height: open ? Math.max(1, matches.length) * ROW + 16 : 0 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.28, ease: easeApple }}
         >
-          <ul className="px-2 pt-1 pb-2">
-            {nav.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active === link.href ? "location" : undefined}
-                  className="flex h-13 items-center rounded-[18px] px-3 text-[1.375rem] font-semibold tracking-[-0.025em] text-fg -outline-offset-3 transition-colors duration-300 active:bg-fg/8 aria-[current]:bg-fg/14"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </motion.nav>
+          <div id="nav-options" role="listbox" aria-label={paletteCopy.open} className="relative p-2">
+            {open && matches.length > 0 && (
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ y: index * ROW }}
+                transition={reduced ? { duration: 0 } : spring}
+                className="pointer-events-none absolute inset-x-2 top-2 h-11 rounded-[14px] bg-fg/10"
+              >
+                <span className="absolute top-3.5 right-4"><AgentCursor agent={{ ...agents[3], color: crewColors[index] }} small tag={false} /></span>
+              </motion.span>
+            )}
+            {open && matches.map((d, i) => {
+              const color = crewColors[destinations.indexOf(d)];
+              const delay = i * 0.03;
+              const className = "relative flex h-11 w-full items-center rounded-[14px] px-4 text-left text-[1.0625rem] font-medium text-fg";
+              const shared = { id: `nav-option-${i}`, role: "option", "aria-selected": i === index, tabIndex: -1, onPointerMove: () => setIndex(i), onFocus: () => setIndex(i), onClick: () => void choose(d) } as const;
+              const body = (
+                <motion.span initial={reduced ? false : { opacity: 0, x: 70, y: -14 }} animate={{ opacity: 1, x: 0, y: 0 }} transition={{ duration: 0.26, delay, ease: easeApple }} className="relative">
+                  {d.copy && copied ? paletteCopy.copied : d.label}
+                  {!reduced && (
+                    <motion.span aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.12, delay: delay + 0.27 }} style={{ color }} className="absolute -inset-x-1.5 -inset-y-0.5 border-[1.5px] border-current">
+                      <span className="absolute -right-5 -bottom-4"><AgentCursor agent={{ ...agents[3], color }} small tag={false} /></span>
+                    </motion.span>
+                  )}
+                </motion.span>
+              );
+              return d.href ? (
+                <a key={d.label} href={d.href} {...(d.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} {...shared} className={className}>{body}</a>
+              ) : (
+                <button key={d.label} type="button" {...shared} className={className}>{body}</button>
+              );
+            })}
+            {open && matches.length === 0 && <p role="status" className="flex h-11 items-center px-4 text-dim">{paletteCopy.empty}</p>}
+          </div>
+        </motion.div>
       </div>
-    </motion.header>
+    </header>
   );
 }

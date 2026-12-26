@@ -28,7 +28,8 @@
   --color-retriever: #ffb84d;
   --color-builder: #58ddb0;
   --color-validator: #6cc3ff;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -47,9 +48,9 @@
 @layer components {
   .wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 48px); }
   .section { padding-block: clamp(96px, 13vw, 200px); }
-  .display-xl { font-size: clamp(3.25rem, 12vw, 12rem); line-height: 0.88; letter-spacing: -0.06em; font-weight: 600; }
-  .display-lg { font-size: clamp(2.5rem, 6.2vw, 5.75rem); line-height: 1; letter-spacing: -0.045em; font-weight: 600; }
-  .display-md { font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.08; letter-spacing: -0.032em; font-weight: 600; }
+  .display-xl { font-size: clamp(3.25rem, 12vw, 12rem); line-height: 0.92; letter-spacing: -0.04em; font-weight: 500; font-family: var(--font-display); }
+  .display-lg { font-size: clamp(2.5rem, 6.2vw, 5.75rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 500; font-family: var(--font-display); }
+  .display-md { font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.12; letter-spacing: -0.022em; font-weight: 500; font-family: var(--font-display); }
   .lead { font-size: clamp(1.1875rem, 1.75vw, 1.5rem); line-height: 1.4; letter-spacing: -0.017em; }
 
   /* Liquid Glass. Floating controls only, never content cards. */

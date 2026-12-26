@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { Hanken_Grotesk, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { profile } from "@/content/profile";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+// Stand-ins for Anthropic's licensed typefaces: an editorial serif for display, a clean grotesque for text.
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap", axes: ["opsz"] });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -22,7 +24,7 @@ export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark li
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${jetbrains.variable}`}>
       <body>
         <a href="#main" className="skip-link rounded-full bg-fg px-5 py-3 font-medium text-bg">Skip to content</a>
         <SmoothScroll>{children}</SmoothScroll>

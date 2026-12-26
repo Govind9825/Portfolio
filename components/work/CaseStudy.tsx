@@ -49,6 +49,7 @@ function Side({ icon, label, children, accent }: { icon: ReactNode; label: strin
 
 export function CaseStudy({ project, onClose }: { project: Project; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const reduce = useReducedMotion();
   const { caseStudy: c } = project;
   const Visual = visuals[project.visual];
@@ -59,6 +60,7 @@ export function CaseStudy({ project, onClose }: { project: Project; onClose: () 
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
+    close.current?.focus({ preventScroll: true });
     return () => el?.close();
   }, []);
 
@@ -90,10 +92,13 @@ export function CaseStudy({ project, onClose }: { project: Project; onClose: () 
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
           className="absolute inset-0"
         >
-          <button type="button" onClick={onClose} aria-label={work.close} className="glass absolute right-4 top-4 z-10 grid size-12 place-items-center rounded-full md:right-6 md:top-6">
-            <X size={20} aria-hidden />
-          </button>
-          <div data-lenis-prevent className={`${styles.scroller} h-full overflow-y-auto overscroll-contain rounded-t-[32px] px-5 pb-16 pt-6 md:rounded-[32px] md:px-14 md:pb-20 md:pt-12`}>
+          <div data-lenis-prevent tabIndex={-1} className={`${styles.scroller} h-full outline-none overflow-y-auto overscroll-contain rounded-t-[32px] px-5 pb-16 pt-6 md:rounded-[32px] md:px-14 md:pb-20 md:pt-12`}>
+            {/* Inside the scroller, so arrow and page keys pressed on the focused button scroll the sheet, not the page. */}
+            <div className="sticky -top-2 z-10 -mr-1 -mt-2 mb-2 flex h-0 justify-end md:-top-6 md:-mr-8 md:-mt-6 md:mb-6">
+              <button ref={close} type="button" onClick={onClose} aria-label={work.close} className="glass grid size-12 shrink-0 place-items-center rounded-full">
+                <X size={20} aria-hidden />
+              </button>
+            </div>
             <div className="pr-16"><Byline project={project} detail={project.period} /></div>
             <h2 id={headingId} className="mt-10 max-w-[16ch] text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[1.02] tracking-[-0.045em]">{project.headline}</h2>
             <div aria-hidden className={`mt-10 md:mt-14 ${project.visual === "ontology" || project.visual === "latency" ? "" : "mx-auto max-w-[600px]"}`}><Visual play={!reduce} /></div>
