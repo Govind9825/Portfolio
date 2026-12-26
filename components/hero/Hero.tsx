@@ -77,7 +77,11 @@ function Letters({ text }: { text: string }) {
 
 function Statement({ progress }: { progress: MotionValue<number> }) {
   const [signed, setSigned] = useState(false);
-  useMotionValueEvent(progress, "change", (v) => setSigned(v > 0.86));
+  useMotionValueEvent(progress, "change", (v) => {
+    // Signs once the last word has settled. The gap between the two marks stops it flickering on small scrolls.
+    if (v > 0.93) setSigned(true);
+    else if (v < 0.78) setSigned(false);
+  });
   const words = hero.statement.split(" ");
   return (
     <div className="hero-statement">

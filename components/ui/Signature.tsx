@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { animate, useInView, useReducedMotion } from "framer-motion";
 
 /** Outlines of "GovindB" set in Mrs Saint Delafield (SIL Open Font License), one path per letter. */
@@ -13,14 +13,30 @@ export function Signature({ className = "", flourish = true, delay = 0 }: { clas
   const id = useId().replace(/[^\w]/g, "");
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const reduced = useReducedMotion();
+  // Hidden before the first paint, so the finished signature never flashes ahead of the writing.
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || reduced) return;
+    root.querySelector<SVGRectElement>("[data-ink]")!.style.transform = "scaleX(0)";
+    const tail = root.querySelector<SVGPathElement>("[data-tail]");
+    if (tail) tail.style.visibility = "hidden";
+  }, [reduced]);
+
   useEffect(() => {
     const root = ref.current;
     if (!root || reduced || !seen) return;
-    const ink = root.querySelector<SVGRectElement>("[data-ink]")!;
+    let live = true;
+    let line: ReturnType<typeof animate> | undefined;
     const tail = root.querySelector<SVGPathElement>("[data-tail]");
-    const a = animate(ink, { scaleX: [0, 1] }, { duration: 1.7, delay, ease: [0.45, 0.05, 0.35, 1] });
-    const b = tail && animate(tail, { pathLength: [0, 1] }, { duration: 0.7, delay: delay + 1.55, ease: "easeOut" });
-    return () => { a.complete(); b?.complete(); };
+    const ink = animate(root.querySelector<SVGRectElement>("[data-ink]")!, { scaleX: [0, 1] }, { duration: 1.7, delay, ease: [0.45, 0.05, 0.35, 1] });
+    ink.then(() => {
+      if (!live || !tail) return;
+      // The dash is set in the same step that shows the line, so no frame has it full length.
+      const stroke = (v: number) => { tail.style.strokeDasharray = `${v} 1`; tail.style.visibility = "visible"; };
+      stroke(0);
+      line = animate(0, 1, { duration: 0.7, ease: "easeOut", onUpdate: stroke });
+    });
+    return () => { live = false; ink.stop(); line?.stop(); };
   }, [seen, reduced, delay]);
   return (
     <svg ref={ref} viewBox={`-10 -70 1106 ${flourish ? 400 : 380}`} className={className} role="img" aria-label="Govind B, signature" fill="currentColor">
@@ -28,7 +44,7 @@ export function Signature({ className = "", flourish = true, delay = 0 }: { clas
         <rect data-ink x="-60" y="-90" width="1246" height="460" style={{ transformOrigin: "-60px 0", transform: "skewX(-24deg)", transformBox: "view-box" }} />
       </clipPath>
       <g clipPath={`url(#${id})`}>{LETTERS.map((d, i) => <path key={i} d={d} />)}</g>
-      {flourish && <path data-tail d={FLOURISH} fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />}
+      {flourish && <path data-tail pathLength={1} d={FLOURISH} fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />}
     </svg>
   );
 }

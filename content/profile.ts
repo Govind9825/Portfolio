@@ -6,7 +6,7 @@ export const profile = {
   headline: "AI systems that are fast, and can show their work.",
   intro:
     "I build LLM agents, retrieval and the backends underneath them. Currently at Calyb AI, finishing computer science at IIIT Vadodara.",
-  availability: "Open to roles in Hyderabad, Bengaluru or anywhere in India. Available immediately.",
+  availability: "Open to roles in Hyderabad, Bengaluru, anywhere else in India or abroad, on-site or remote. Available immediately.",
   email: "govindbhatter@gmail.com",
   resume: "/GovindBhatter.pdf",
   socials: [
