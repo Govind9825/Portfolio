@@ -1,6 +1,8 @@
 # Govind Bhatter portfolio
 
-One-page site for an AI and systems engineer. Apple-style calm, one bold idea: **arrows are the workers**. Four agent cursors (Planner, Retriever, Builder, Validator) and a swarm of small arrows assemble a 3D bust of Govind out of text characters; the same arrow carries things through every film, diagram and the timeline.
+One-page site for an AI and systems engineer. One bold idea: **cursors build everything**. Claude, Gemini, Codex and Govind (named cursors with real icons) plus 13 more, one per letter of GovindBhatter, assemble the hero, then travel the page building each section. 17 cursors, 17 colours (`crewColors`).
+
+The hero is a 3D character (round glasses with code in the lenses, earbuds, hoodie) made of text characters, not a photo.
 
 The earlier "build floor" site is in git history at `a84d3b6`; its plan is `docs/PLAN.md` (historical).
 
@@ -9,14 +11,15 @@ Next.js 16 App Router, TypeScript strict, Tailwind 4 (CSS-first in `app/globals.
 
 ## Folders
 - `content/` all copy and data, typed in `content/types.ts`. Components never hard-code copy. Every number comes from the resume; do not invent any.
-- `components/{hero,systems,work,experience,skills,footer,nav,providers,ui}` one folder per section.
+- `components/{agents,hero,systems,work,experience,skills,footer,nav,providers,ui}` one folder per section.
 - `remotion/` the three films. Animate only from `useCurrentFrame`.
-- `lib/portrait.ts` decodes `public/portrait/portrait.bin`; `scripts/bake-portrait.py` bakes it from a photo, depth map and matte.
+- `lib/avatar.ts` decodes `public/portrait/avatar.bin`; `scripts/bake-avatar.py` sculpts it as a signed distance field.
+- `components/agents/AgentLayer.tsx` is the page-wide cursor layer. Mark a target with `data-build="heading|card|row"`; never animate that same element elsewhere.
 
 ## Design system
 - Tone: each top-level section sets `data-tone="dark|light"`. Colours (`bg surface fg dim line accent`) resolve from it and the navbar reads it.
-- One accent, rose, sampled from the pocket square in the portrait: `#ff6b86` on dark, `#bf1f45` on light. Agent colours (`planner retriever builder validator`) only for cursors, tags and diagram roles.
-- Type: Geist for everything. JetBrains Mono only for glyphs and code-like diagrams. Classes `display-xl/lg/md`, `lead`.
+- Accent rose: `#ff6b86` on dark, `#bf1f45` on light. Bright crew colours come from `content/agents.ts`. Project cards stay white.
+- Type: Source Serif 4 for display, Hanken Grotesk for text (free stand-ins for Anthropic's licensed faces), JetBrains Mono only for glyphs. Signature paths live in `components/ui/Signature.tsx`. Classes `display-xl/lg/md`, `lead`.
 - `.glass` is for floating controls only, never content cards.
 - No purple-blue gradients, ALL-CAPS eyebrows, arrows on buttons, numbered markers on non-sequences, identical card grids, or fade-up on every section.
 

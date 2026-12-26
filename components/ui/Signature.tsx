@@ -23,7 +23,7 @@ export function Signature({ className = "", flourish = true, delay = 0 }: { clas
     return () => { a.complete(); b?.complete(); };
   }, [seen, reduced, delay]);
   return (
-    <svg ref={ref} viewBox="0 0 1086 ${flourish ? 320 : 300}" className={className} role="img" aria-label="Govind B, signature" fill="currentColor">
+    <svg ref={ref} viewBox={`0 0 1086 ${flourish ? 320 : 300}`} className={className} role="img" aria-label="Govind B, signature" fill="currentColor">
       <clipPath id={id}>
         <rect data-ink x="-60" y="-20" width="1246" height="380" style={{ transformOrigin: "-60px 0", transform: "skewX(-24deg)", transformBox: "view-box" }} />
       </clipPath>

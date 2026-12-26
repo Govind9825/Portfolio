@@ -75,7 +75,7 @@ void main() {
   float fill = max(dot(n, normalize(vec3(0.7, 0.1, 0.5))), 0.0);
   float rim = pow(1.0 - max(n.z, 0.0), 2.6);
   float gloss = pow(max(dot(n, normalize(vec3(-0.22, 0.42, 0.88))), 0.0), 26.0);
-  float albedo = aLook < 0.5 ? 0.92 : aLook < 1.5 ? 0.20 : aLook < 2.5 ? 0.78 : 1.1;
+  float albedo = aLook < 0.5 ? 0.92 : aLook < 1.5 ? 0.27 : aLook < 2.5 ? 0.78 : 1.1;
   float tone = albedo * (0.10 + 0.86 * key + 0.20 * fill);
   if (aLook > 0.5 && aLook < 1.5) tone += gloss * 0.42 + pow(key, 6.0) * 0.12;
   vec3 ink = aLook < 0.5 ? vec3(1.0, 0.80, 0.62) : aLook < 1.5 ? vec3(0.66, 0.74, 1.0) : aLook < 2.5 ? mix(vec3(1.0, 0.30, 0.48), vec3(1.0, 0.58, 0.16), clamp(position.x * 0.7 + 0.5, 0.0, 1.0)) : vec3(1.0);
