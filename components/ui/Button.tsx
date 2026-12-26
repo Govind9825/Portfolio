@@ -1,27 +1,19 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-type Variant = "signal" | "quiet";
-
+type Variant = "primary" | "glass" | "quiet";
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-medium transition-colors duration-200";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[1.0625rem] font-medium tracking-[-0.015em] whitespace-nowrap transition-[transform,background-color,opacity] duration-200 ease-apple active:scale-[0.97]";
 const variants: Record<Variant, string> = {
-  signal: "bg-signal text-signal-ink hover:bg-ink",
-  quiet: "border border-rule text-ink hover:border-ink-dim hover:bg-panel",
+  primary: "bg-fg text-bg hover:opacity-85",
+  glass: "glass text-fg hover:brightness-110",
+  quiet: "text-fg underline decoration-line underline-offset-4 hover:decoration-current px-1",
 };
 
-export function ButtonLink({
-  variant = "quiet",
-  className = "",
-  ...props
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
-  return <a className={`${base} ${variants[variant]} ${className}`} {...props} />;
-}
+type Common = { variant?: Variant; children: ReactNode; className?: string };
 
-export function Button({
-  variant = "quiet",
-  className = "",
-  type = "button",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button type={type} className={`${base} ${variants[variant]} ${className}`} {...props} />;
+export function ButtonLink({ variant = "primary", className = "", children, ...rest }: Common & ComponentPropsWithoutRef<"a">) {
+  return <a className={`${base} ${variants[variant]} ${className}`} {...rest}>{children}</a>;
+}
+export function Button({ variant = "primary", className = "", children, ...rest }: Common & ComponentPropsWithoutRef<"button">) {
+  return <button type="button" className={`${base} ${variants[variant]} ${className}`} {...rest}>{children}</button>;
 }

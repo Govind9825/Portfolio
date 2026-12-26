@@ -1,60 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
+import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { profile } from "@/content/profile";
 import "./globals.css";
 
-const display = Big_Shoulders({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-big-shoulders",
-  display: "swap",
-});
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-sans",
-  display: "swap",
-});
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const title = `${profile.name}, ${profile.role}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: { default: `${profile.name} · AI agents and interfaces`, template: `%s · ${profile.name}` },
-  description: profile.sub,
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title,
+  description: profile.intro,
   authors: [{ name: profile.name }],
-  openGraph: {
-    type: "website",
-    title: profile.name,
-    description: profile.headline,
-    siteName: profile.name,
-  },
-  twitter: { card: "summary_large_image", title: profile.name, description: profile.headline },
+  openGraph: { type: "website", title, description: profile.intro, siteName: profile.name },
+  twitter: { card: "summary_large_image", title, description: profile.intro },
 };
-
-export const viewport: Viewport = {
-  themeColor: "#0a1020",
-  colorScheme: "dark",
-};
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark light", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${geist.variable} ${jetbrains.variable}`}>
       <body>
-        <a
-          href="#main"
-          className="skip-link rounded bg-signal px-4 py-2 font-medium text-signal-ink"
-        >
-          Skip to content
-        </a>
-        <div className="build-grid" aria-hidden="true" />
-        {children}
+        <a href="#main" className="skip-link rounded-full bg-fg px-5 py-3 font-medium text-bg">Skip to content</a>
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

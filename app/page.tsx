@@ -1,20 +1,23 @@
-import { content } from "@/content";
-import { defaultPageConfig } from "@/lib/page-config";
-import { SiteHeader } from "@/components/sections/SiteHeader";
-import { PageSections } from "@/components/sections/PageSections";
+import { Experience } from "@/components/experience/Experience";
+import { Footer } from "@/components/footer/Footer";
+import { Hero } from "@/components/hero/Hero";
+import { Navbar } from "@/components/nav/Navbar";
+import { Skills } from "@/components/skills/Skills";
+import { Systems } from "@/components/systems/Systems";
+import { Work } from "@/components/work/Work";
 
-export default function Home() {
-  const config = defaultPageConfig(content);
+export default function Page() {
   return (
     <>
-      <SiteHeader profile={content.profile} />
-      <main id="main" className="relative z-10">
-        <span id="top" />
-        <PageSections content={content} config={config} />
+      <Navbar />
+      <main id="main">
+        <Hero />
+        <Systems />
+        <Work />
+        <Experience />
+        <Skills />
       </main>
-      <footer className="relative z-10 mx-auto max-w-[1280px] px-5 py-10 text-sm text-ink-dim md:px-10">
-        Built by {content.profile.name} and four agents. Next.js, three.js, GSAP.
-      </footer>
+      <Footer />
     </>
   );
 }

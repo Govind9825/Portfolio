@@ -1,110 +1,81 @@
 @import "tailwindcss";
 
-/* ── Design tokens. Source of truth: CLAUDE.md ─────────────────────── */
-@theme {
-  --color-field: #0a1020;
-  --color-panel: #111a2f;
-  --color-panel-2: #16213a;
-  --color-rule: #1f2c48;
-  --color-ink: #e7ebf3;
-  --color-ink-dim: #8b97b1;
-  --color-signal: var(--signal);
-  --color-signal-ink: var(--signal-ink);
-
-  --color-agent-layout: #5cc8ff;
-  --color-agent-design: #ff6fa8;
-  --color-agent-content: #b49cff;
-  --color-agent-three: #3ddbb0;
-
-  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-
-  /* 1.25 scale on 18px base */
-  --text-xs: 0.875rem;
-  --text-sm: 1rem;
-  --text-base: 1.125rem;
-  --text-lg: 1.375rem;
-  --text-xl: 1.75rem;
-  --text-2xl: 2.1875rem;
-  --text-3xl: 2.75rem;
-  --text-4xl: 3.5rem;
-  --text-5xl: 5.5rem;
-  --text-6xl: 8rem;
-
-  --ease-agent: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Theme = accent only. Base palette never changes. */
-:root {
-  --signal: #ffb547;
-  --signal-ink: #1a1203;
-  --grid-size: 64px;
+/* Design contract. Every section sets data-tone; colours below resolve from it. */
+[data-tone="dark"], :root {
+  --bg: #000000; --surface: #161617; --surface-2: #232325;
+  --fg: #f5f5f7; --dim: #a1a1a6; --line: rgb(255 255 255 / 0.13);
+  --accent: #ff6b86; --accent-fg: #1d0007;
   color-scheme: dark;
 }
-:root[data-theme="ai"] { --signal: #3ddbb0; --signal-ink: #031a14; }
-:root[data-theme="frontend"] { --signal: #5cc8ff; --signal-ink: #021522; }
-:root[data-theme="design"] { --signal: #ff6fa8; --signal-ink: #22030f; }
-
-html {
-  background: var(--color-field);
-  color: var(--color-ink);
-  scroll-padding-top: 5rem;
-  -webkit-text-size-adjust: 100%;
+[data-tone="light"] {
+  --bg: #f5f5f7; --surface: #ffffff; --surface-2: #ececf0;
+  --fg: #1d1d1f; --dim: #63636a; --line: rgb(0 0 0 / 0.11);
+  --accent: #bf1f45; --accent-fg: #ffffff;
+  color-scheme: light;
 }
 
-body {
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: 1.6;
-  background: var(--color-field);
-  min-height: 100dvh;
-  text-rendering: optimizeLegibility;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  /* Agent cursors. Used only for cursor arrows, their tags and diagram roles. */
+  --color-planner: #ff6b86;
+  --color-retriever: #ffb84d;
+  --color-builder: #58ddb0;
+  --color-validator: #6cc3ff;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* The build floor: the grid the agents work on. Stays forever. */
-.build-grid {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-rule) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-rule) 55%, transparent) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 30%, transparent 100%);
+@layer base {
+  html { background: #000; -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.011em; color: var(--fg); background: #000; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+  h1, h2, h3 { text-wrap: balance; font-weight: 600; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: #ff6b86; color: #1d0007; }
+  button { cursor: pointer; }
 }
 
-:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
+@layer components {
+  .wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 48px); }
+  .section { padding-block: clamp(96px, 13vw, 200px); }
+  .display-xl { font-size: clamp(3.25rem, 12vw, 12rem); line-height: 0.88; letter-spacing: -0.06em; font-weight: 600; }
+  .display-lg { font-size: clamp(2.5rem, 6.2vw, 5.75rem); line-height: 1; letter-spacing: -0.045em; font-weight: 600; }
+  .display-md { font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.08; letter-spacing: -0.032em; font-weight: 600; }
+  .lead { font-size: clamp(1.1875rem, 1.75vw, 1.5rem); line-height: 1.4; letter-spacing: -0.017em; }
 
-::selection {
-  background: var(--signal);
-  color: var(--signal-ink);
-}
-
-.display {
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-}
-
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: -4rem;
-  z-index: 100;
-}
-.skip-link:focus { top: 1rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  /* Liquid Glass. Floating controls only, never content cards. */
+  .glass {
+    --glass-tint: rgb(40 40 44 / 0.52); --glass-edge: rgb(255 255 255 / 0.18); --glass-shine: rgb(255 255 255 / 0.28);
+    background: var(--glass-tint);
+    backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 -1px 1px rgb(255 255 255 / 0.05), 0 10px 40px rgb(0 0 0 / 0.22);
   }
+  [data-tone="light"].glass, [data-tone="light"] .glass {
+    --glass-tint: rgb(255 255 255 / 0.62); --glass-edge: rgb(0 0 0 / 0.07); --glass-shine: rgb(255 255 255 / 0.95);
+    box-shadow: inset 0 1px 0 var(--glass-shine), 0 10px 40px rgb(0 0 0 / 0.1);
+  }
+  .skip-link { position: fixed; left: 16px; top: -80px; z-index: 100; }
+  .skip-link:focus { top: 16px; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--surface) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

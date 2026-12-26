@@ -1,23 +1,29 @@
-import type { Profile } from "./types";
+import type { Link, Org, OrgId } from "./types";
 
-// TODO(govind): confirm email + socials.
-export const profile: Profile = {
+export const profile = {
   name: "Govind Bhatter",
-  shortName: "GB",
-  role: "Final-year B.Tech, building AI agents at Calyb AI",
-  location: "Surat, India · remote",
-  email: "hello@example.com",
+  role: "AI and systems engineer",
+  headline: "AI systems that are fast, and can show their work.",
+  intro:
+    "I build LLM agents, retrieval and the backends underneath them. Currently at Calyb AI, finishing computer science at IIIT Vadodara.",
+  availability: "Open to roles in Hyderabad, Bengaluru or anywhere in India. Available immediately.",
+  email: "govindbhatter@gmail.com",
   resume: "/GovindBhatter.pdf",
-  photo: { src: "/portfolio-profile.jpg", alt: "Govind Bhatter" },
-  headline: "I build AI agents that do real work.",
-  sub: "Final-year B.Tech student, working remotely at Calyb AI on assessment agents, data pipelines and the tools around them.",
-  about: [
-    "I'm in my final year of a B.Tech in Computer Science at IIIT Vadodara, and I work remotely at Calyb AI.",
-    "Most of my time goes into agents that produce things people use: exam items teachers can trust, data that analysts can query, and docs a team can actually search.",
-    "I care about the boring parts too. Standards like QTI 3.0, clean exports, and interfaces that explain what the system is doing.",
-  ],
   socials: [
-    { label: "GitHub", href: "https://github.com/" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/" },
-  ],
+    { label: "GitHub", href: "https://github.com/Govind9825" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/govind-bhatter-969a81290" },
+  ] satisfies Link[],
 };
+
+export const orgs: Record<OrgId, Org> = {
+  calyb: { id: "calyb", name: "Calyb AI", logo: { src: "/logos/calyb.png", width: 122, height: 122 }, href: "https://www.calyb.ai" },
+  wininfosoft: { id: "wininfosoft", name: "WinInfosoft", logo: { src: "/logos/wininfosoft.png", width: 480, height: 160 }, href: "https://www.wininfosoft.com" },
+  independent: { id: "independent", name: "Independent" },
+};
+
+export const nav = [
+  { label: "Work", href: "#work" },
+  { label: "Systems", href: "#systems" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
+];
