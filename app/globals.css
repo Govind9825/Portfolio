@@ -37,6 +37,9 @@
 @layer base {
   /* No scroll-padding here: it shifts native scroll timelines. Section padding already clears the navbar. */
   html { background: #000; -webkit-text-size-adjust: 100%; }
+  /* No native page scrollbar. The line under the navbar shows how far down the page you are. */
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
   body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.011em; color: var(--fg); background: #000; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
   h1, h2, h3 { text-wrap: balance; font-weight: 600; }
   p { text-wrap: pretty; }

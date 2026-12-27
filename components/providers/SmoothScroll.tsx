@@ -62,7 +62,7 @@ const blockKeys = (e: KeyboardEvent) => {
 
 /**
  * Freezes page scroll while `locked` is true. Safe to use from several places at once.
- * The scrollbar stays in place, so nothing shifts and no empty gutter shows.
+ * The page itself is left alone, so nothing shifts.
  */
 export function useLenisLock(locked: boolean) {
   useEffect(() => {
