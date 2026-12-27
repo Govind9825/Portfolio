@@ -20,10 +20,3 @@ export const orgs: Record<OrgId, Org> = {
   wininfosoft: { id: "wininfosoft", name: "WinInfosoft", city: "Noida", logo: { src: "/logos/wininfosoft.png", width: 480, height: 160 }, href: "https://www.wininfosoft.com" },
   independent: { id: "independent", name: "Independent" },
 };
-
-export const nav = [
-  { label: "Work", href: "#work" },
-  { label: "Systems", href: "#systems" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
-];

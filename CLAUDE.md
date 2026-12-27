@@ -15,6 +15,7 @@ Next.js 16 App Router, TypeScript strict, Tailwind 4 (CSS-first in `app/globals.
 - `remotion/` the crew film. Animate only from `useCurrentFrame`.
 - `lib/figure.ts` decodes `public/portrait/engineer.bin`; `scripts/bake-engineer.py` sculpts it as signed distance fields.
 - `lib/pathfinding.ts` is the real BFS / A* behind the Algorithms demo.
+- `components/nav/Navbar.tsx` is the page's scrollbar: a cursor carries a tag along the section names, and dragging it scrolls. Stops are in `content/nav.ts`, the scroll maths in `lib/track.ts`. The native scrollbar is hidden on purpose.
 - `components/agents/AgentLayer.tsx` is the page-wide cursor layer. Mark a target with `data-build="heading|card|row"`; never animate that same element elsewhere.
 
 ## Design system

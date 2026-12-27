@@ -44,6 +44,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** Glides the page to `y`. Used by the navbar while its cursor is dragged. */
+export function scrollPage(y: number) {
+  if (lenis) lenis.scrollTo(y, { lerp: 0.16 });
+  else window.scrollTo({ top: y, behavior: "instant" });
+}
+
 /** True when the event starts inside something that can scroll on its own within an open dialog. */
 function scrollsInDialog(target: EventTarget | null) {
   for (let el = target as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
